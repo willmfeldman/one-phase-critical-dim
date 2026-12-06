@@ -6,6 +6,7 @@ Authors: William M. Feldman
 module
 
 public import OnePhaseDimension.Certificate.ToGen
+public import OnePhaseDimension.Statements.Level
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 
@@ -242,7 +243,7 @@ def fluxHComp (T : Ten2 m) (p : Ten1 m) (g : ℝ) : ℝ :=
 
 variable {c : Coeffs m} {ε δ : ℝ}
 
-theorem contractG_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
+theorem contractG_act_of_base (hc : CertificateBaseHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
     (A : Ten2 m) (p : Ten1 m) (g : ℝ) (X : Ten3 m) (l : Fin m) :
     c.contractG (act2 O A, act1 O p, g) (act3 O X) l = act1 O (c.contractG (A, p, g) X) l := by
   rw [contractG_eq, hc.equiv_U O hO, hc.equiv_K O hO, sum_act2_mul_act3 hO,
@@ -252,21 +253,38 @@ theorem contractG_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrt
   simp only [contractG_eq, act1, mul_add, mul_sub, sum_add_distrib, sum_sub_distrib]
 
 /-- **Equivariance of `Z`.** -/
-theorem fluxZComp_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
+theorem fluxZComp_act_of_base (hc : CertificateBaseHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
     (T : Ten2 m) (B : Ten3 m) (p : Ten1 m) (g : ℝ) :
     c.fluxZComp (act2 O T) (act3 O B) (act1 O p) g = act1 O (c.fluxZComp T B p g) := by
   funext l
   simp only [fluxZComp, normW_act2 hO, normalizedA_act2 hO, normalizedX_act hO,
-    contractG_act hc hO, hc.equiv_M O hO, hc.equiv_P O hO]
+    contractG_act_of_base hc hO, hc.equiv_M O hO, hc.equiv_P O hO]
   exact (act1_combo O (normW T ^ (2 * aExp)) (normW T)
     (c.contractG (normalizedA T, p, g) (normalizedX T B)) (c.M (normalizedA T, p, g))
     (c.P (normalizedA T, p, g)) l).symm
 
 /-- **Invariance of `h`.** -/
-theorem fluxHComp_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
+theorem fluxHComp_act_of_base (hc : CertificateBaseHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
     (T : Ten2 m) (p : Ten1 m) (g : ℝ) :
     c.fluxHComp (act2 O T) (act1 O p) g = c.fluxHComp T p g := by
   simp only [fluxHComp, normW_act2 hO, normalizedA_act2 hO, hc.equiv_f O hO]
+
+theorem contractG_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
+    (A : Ten2 m) (p : Ten1 m) (g : ℝ) (X : Ten3 m) (l : Fin m) :
+    c.contractG (act2 O A, act1 O p, g) (act3 O X) l = act1 O (c.contractG (A, p, g) X) l :=
+  contractG_act_of_base hc.toBase hO A p g X l
+
+/-- **Equivariance of `Z`.** -/
+theorem fluxZComp_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
+    (T : Ten2 m) (B : Ten3 m) (p : Ten1 m) (g : ℝ) :
+    c.fluxZComp (act2 O T) (act3 O B) (act1 O p) g = act1 O (c.fluxZComp T B p g) :=
+  fluxZComp_act_of_base hc.toBase hO T B p g
+
+/-- **Invariance of `h`.** -/
+theorem fluxHComp_act (hc : CertificateHolds m ε δ c) {O : Ten2 m} (hO : IsOrth O)
+    (T : Ten2 m) (p : Ten1 m) (g : ℝ) :
+    c.fluxHComp (act2 O T) (act1 O p) g = c.fluxHComp T p g :=
+  fluxHComp_act_of_base hc.toBase hO T p g
 
 end Coeffs
 

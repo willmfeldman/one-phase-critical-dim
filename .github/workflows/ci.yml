@@ -4,15 +4,14 @@ on:
   push:
   pull_request:
   workflow_dispatch:
-  # Nightly run: the only run that always builds the certificate-engine regression checks.
-  schedule:
-    - cron: "0 6 * * *"
 
 permissions:
   contents: read
 
 jobs:
   build:
+    # Automatic runs happen only in a public repository; a private copy runs this only when dispatched.
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -45,8 +44,8 @@ jobs:
       # download of a dependency's prebuilt build archive (Lake reports that as a warning).
       - name: Build complete library
         run: lake build --wfail
-      # The regression checks import only `OnePhaseDimension/Certificate/`. Build them on the nightly
-      # and manual runs, and on pushes and pull requests that touch that directory or the toolchain
+      # The regression checks import only `OnePhaseDimension/Certificate/`. Build them on manual
+      # runs, and on pushes and pull requests that touch that directory or the toolchain
       # and dependency pins. A new branch (no `before` commit) counts as touching everything.
       - name: Decide whether to build the regression checks
         id: checks

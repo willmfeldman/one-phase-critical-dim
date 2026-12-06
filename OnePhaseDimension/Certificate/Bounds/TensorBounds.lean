@@ -168,7 +168,7 @@ theorem sumSq_pow_succ_le (k : ℕ) : ∑ i, ∑ j, (A ^ (k + 1)) i j ^ 2 ≤ (4
   have hS := hA.pow (k + 1)
   have : ∑ i, ∑ j, (A ^ (k + 1)) i j ^ 2 = (A ^ (2 * k + 2)).trace := by
     rw [show A ^ (2 * k + 2) = A ^ (k + 1) * A ^ (k + 1) by rw [← pow_add]; ring_nf]
-    simp only [Matrix.trace, Matrix.diag, mul_apply, sq]
+    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     rw [hS.apply i j]
   rw [this]
@@ -359,7 +359,7 @@ theorem trace_stfTensor (ζ : Fin 5 → ℝ) (c : Fin 5) : ∑ a, stfTensor A ζ
 include hA h1 in
 theorem sumSq_eq_one : ∑ a, ∑ b, A a b ^ 2 = 1 := by
   rw [← h1, sq A]
-  simp only [Matrix.trace, Matrix.diag, mul_apply, sq]
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, sq]
   exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by rw [hA.apply a b]
 
 include hA h1 in

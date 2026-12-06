@@ -10,6 +10,7 @@ public import OnePhaseDimension.Statements.Headline
 public import OnePhaseDimension.Statements.Cone
 public import OnePhaseDimension.Statements.Certificate
 public import OnePhaseDimension.Statements.CertificateGen
+public import OnePhaseDimension.Statements.Level
 public import OnePhaseDimension.Statements.Stability
 public import OnePhaseDimension.Statements.Exclusion
 public import OnePhaseDimension.Sanity.Textbook.Defs
@@ -140,6 +141,7 @@ public import OnePhaseDimension.Geometry.GradientBoundSuspension
 public import OnePhaseDimension.Stability.Hardy
 public import OnePhaseDimension.Stability.ConeScaling
 public import OnePhaseDimension.Stability.Spherical
+public import OnePhaseDimension.Stability.SpectralBound
 public import OnePhaseDimension.Flux.Parity
 public import OnePhaseDimension.Flux.Boundary
 public import OnePhaseDimension.Flux.Bounds

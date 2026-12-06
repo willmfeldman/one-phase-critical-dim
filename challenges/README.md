@@ -35,13 +35,14 @@ fails if the generated block is out of date.
 
 ## Running
 
-**Release gate (Linux).** `.github/workflows/release-comparator.yml` installs pinned revisions of
-[Comparator](https://github.com/leanprover/comparator), lean4export and landrun
-(`scripts/release-comparator.sh`), builds the trusted library and the trusted `Vocabulary` and
-`Challenge` targets, runs Comparator on every `challenges/*/config.json`, and uploads an
-attestation (commit, tree, toolchain, Mathlib revision, tool revisions, per-challenge results,
-logs). A version tag or GitHub release is created only after this workflow passes on the exact
-commit, and each GitHub release carries the attestation of that run.
+**Release gate (Linux).** `.github/workflows/release-comparator.yml` runs the toolchain's own
+`lake comparator` (`scripts/release-comparator.sh`; no separately pinned tools: the toolchain in
+`lean-toolchain` is the tool pin). It builds the trusted `Vocabulary` and `Challenge` targets, then
+runs `lake comparator --paranoid` on every `challenges/*/config.json` in Lake's bubblewrap sandbox;
+`--paranoid` also runs every independent kernel checker shipped with the toolchain. It uploads an
+attestation (commit, tree, toolchain, Mathlib revision, engine and Lake version, per-challenge
+results, logs). A version tag or GitHub release is created only after this workflow passes on the
+exact commit, and each GitHub release carries the attestation of that run.
 
 **Per commit (CI).** `scripts/check-challenges.sh` builds `Vocabulary` and `Solution` without
 warnings, and `Challenge`, and checks that each solution theorem uses exactly the permitted

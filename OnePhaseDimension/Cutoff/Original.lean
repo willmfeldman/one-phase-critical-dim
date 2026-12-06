@@ -29,6 +29,13 @@ where `E_j` is the sum of the three cut-off errors. As `j → ∞`:
 This contradicts `ε > 0` (`Gen.false_of_origCone`). The five-dimensional statements (`n = 6`,
 `ε = ε*`, ending in `false_of_origCone6`) are the instances at `n = 6`.
 
+**At a general level `κ`.** The same argument, with the integrated comparison at level `κ`, shows
+that certificate data at level `κ` with `ε > 0`, `δ ≥ 0` exclude every cone with
+`C.Sing = {0}` whose link satisfies `SpectralLowerBound C κ` (`Gen.false_of_levelCone`,
+`Gen.not_spectralLowerBound_of_levelCertificate`, `Gen.origConeExclusion_of_levelCertificate`).
+The statements above are the case `κ = β²`, where `spectralLowerBound_hardy` supplies the spectral
+bound for `n ≥ 3`.
+
 ## Differences from the source
 
 The 2026-09-24 version uses the cut-offs `ϑ(j w_o)` for `j ≥ 3` on the link. We use
@@ -377,13 +384,13 @@ theorem tendsto_integral_mass_orig :
       exact tendsto_const_nhds
 
 /-- **The errors vanish in the limit**: `∫ E_j → 0`. -/
-theorem tendsto_integral_error_orig [NeZero n] {c : Coeffs (n - 1)} {ε δ : ℝ}
-    (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) :
+theorem tendsto_integral_error_orig_of_base [NeZero n] {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε) :
     Tendsto (fun j : ℕ ↦ ∫ u : sphere (0 : E n) 1,
         C.D.indicator (cutoffError c C.u (origCutoff F j)) u
         ∂(volume : Measure (E n)).toSphere) atTop (𝓝 0) := by
   obtain ⟨L, hϑ⟩ := exists_isCutoffProfile_cutoffProfile
-  obtain ⟨Cf, hCf, hfb⟩ := ConeData.exists_fieldBound_const_orig hc hε
+  obtain ⟨Cf, hCf, hfb⟩ := ConeData.exists_fieldBound_const_orig_of_base hc hε
   obtain ⟨M₀, -, hMb⟩ := C.exists_wSq_bSq_le hS
   have hM : ∀ x ∈ C.D, ‖x‖ = 1 → sphHessNorm C.u x ≤ √M₀ := fun x hx h1 ↦ by
     rw [C.sphHessNorm_eq_sqrt_wSq]; exact Real.sqrt_le_sqrt (hMb x hx h1).1
@@ -392,7 +399,8 @@ theorem tendsto_integral_error_orig [NeZero n] {c : Coeffs (n - 1)} {ε δ : ℝ
   have h := tendsto_integral_of_dominated_convergence
     (μ := (volume : Measure (E n)).toSphere) (f := fun _ ↦ (0 : ℝ))
     (fun u : sphere (0 : E n) 1 ↦ Cb * C.D.indicator (C.dominatorO aExp) u)
-    (fun j ↦ ((isCutoffData_orig hcol hWs j).integrable_error hc hε hcol hs).aestronglyMeasurable)
+    (fun j ↦
+      ((isCutoffData_orig hcol hWs j).integrable_error_of_base hc hε hcol hs).aestronglyMeasurable)
     ((C.integrable_dominatorO hS one_half_lt_aExp aExp_lt_one).const_mul Cb)
     (fun j ↦ ae_of_all _ fun u ↦ ?_) (ae_of_all _ fun u ↦ ?_)
   · simpa using h
@@ -421,6 +429,14 @@ theorem tendsto_integral_error_orig [NeZero n] {c : Coeffs (n - 1)} {ε δ : ℝ
         exact (cutoffError_eq_zero hg).symm
     · simp only [indicator_of_notMem hD]
       exact tendsto_const_nhds
+
+/-- **The errors vanish in the limit**: `∫ E_j → 0`. -/
+theorem tendsto_integral_error_orig [NeZero n] {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) :
+    Tendsto (fun j : ℕ ↦ ∫ u : sphere (0 : E n) 1,
+        C.D.indicator (cutoffError c C.u (origCutoff F j)) u
+        ∂(volume : Measure (E n)).toSphere) atTop (𝓝 0) :=
+  tendsto_integral_error_orig_of_base hS hcol hWs hc.toBase hε
 
 /-- **`I_o > 0`**: the Hessian of `u` does not vanish identically on `D`. -/
 theorem integral_mass_pos_orig :
@@ -472,25 +488,61 @@ theorem integral_mass_pos_orig :
 
 end Original
 
-/-- **No cone with an isolated singularity.** If certificate data on `ℝ^{n-1}` satisfy the
-certificate with constants `ε > 0` and `δ ≥ 0`, there is no cone `C` in `ℝⁿ`, `n ≥ 3`, with
-`C.Sing = {0}`. -/
-theorem false_of_origCone (hn : 3 ≤ n) {c : Coeffs (n - 1)} {ε δ : ℝ}
-    (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hδ : 0 ≤ δ)
-    (C : OnePhaseDimension.ConeData n) (hS : C.Sing = {0}) : False := by
-  have : NeZero n := ⟨by omega⟩
+/-- A cone lives in a space of positive dimension: in `ℝ⁰` every second derivative vanishes. -/
+theorem _root_.OnePhaseDimension.ConeData.neZero (C : OnePhaseDimension.ConeData n) : NeZero n := by
+  refine ⟨fun hn ↦ ?_⟩
+  subst hn
+  obtain ⟨x, -, hx⟩ := C.nonflat
+  refine hx (ContinuousMultilinearMap.ext fun v ↦ ?_)
+  rw [Subsingleton.elim v 0, ContinuousMultilinearMap.map_zero]
+  rfl
+
+/-- **No cone with an isolated singularity, at level `κ`.** If certificate data on `ℝ^{n-1}`
+satisfy the certificate at level `κ` with constants `ε > 0` and `δ ≥ 0`, there is no cone `C` in
+`ℝⁿ` with `C.Sing = {0}` whose link satisfies the spectral lower bound at level `κ`. -/
+theorem false_of_levelCone {c : Coeffs (n - 1)} {κ ε δ : ℝ}
+    (hc : LevelCertificateHolds (n - 1) κ ε δ c) (hε : 0 < ε) (hδ : 0 ≤ δ)
+    (C : OnePhaseDimension.ConeData n) (hS : C.Sing = {0}) (hspec : SpectralLowerBound C κ) :
+    False := by
+  have : NeZero n := C.neZero
   obtain ⟨W, F, hWs', hcol⟩ := C.exists_isCollar (isCompact_sphere (0 : E n) 1)
     (by rw [hS]; exact Set.disjoint_singleton_right.2 (by simp))
   have hWs : closure C.D ∩ sphere 0 1 ⊆ W := fun x hx ↦ hWs' ⟨hx.2, hx.1⟩
   have hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1 := fun y hy ↦ C.sSq_le_one hS hy
   have hsign : BoundarySign c C := fun U G x₀ hU hx hG hu hD hgr hΔ hx₀ hx₀D h1 ↦
-    ConeData.boundary_signed_flux_nonneg hS hc hε hδ hU hx hG hu hD hgr hΔ hx₀ hx₀D h1
+    ConeData.boundary_signed_flux_nonneg_of_base hS hc.toBase hε hδ hU hx hG hu hD hgr hΔ hx₀
+      hx₀D h1
   have hcmp := fun j ↦
-    (isCutoffData_orig hcol hWs j).integrated_comparison hn hc hε hcol hs hsign
+    (isCutoffData_orig hcol hWs j).integrated_comparison_at hc hε hcol hs hsign hspec
   have hlim := le_of_tendsto_of_tendsto' ((tendsto_integral_mass_orig hcol hWs).const_mul ε)
-    (tendsto_integral_error_orig hS hcol hWs hc hε) hcmp
+    (tendsto_integral_error_orig_of_base hS hcol hWs hc.toBase hε) hcmp
   have := mul_pos hε (integral_mass_pos_orig hS hcol hWs)
   linarith
+
+/-- **The spectral bound fails at the level of a certificate.** If certificate data on
+`ℝ^{n-1}` satisfy the certificate at level `κ` with constants `ε > 0` and `δ ≥ 0`, then no cone
+`C` in `ℝⁿ` with `C.Sing = {0}` satisfies the spectral lower bound at level `κ`. -/
+theorem not_spectralLowerBound_of_levelCertificate {c : Coeffs (n - 1)} {κ ε δ : ℝ}
+    (hc : LevelCertificateHolds (n - 1) κ ε δ c) (hε : 0 < ε) (hδ : 0 ≤ δ)
+    (C : OnePhaseDimension.ConeData n) (hS : C.Sing = {0}) : ¬ SpectralLowerBound C κ :=
+  false_of_levelCone hc hε hδ C hS
+
+/-- **Exclusion of cones with an isolated singularity at level `κ`**: the certificate on
+`ℝ^{n-1}` at level `κ` excludes every cone in `ℝⁿ` with `C.Sing = {0}` whose link satisfies the
+spectral lower bound at level `κ`. -/
+theorem origConeExclusion_of_levelCertificate {κ : ℝ} :
+    LevelCertificateStatement (n - 1) κ →
+      ∀ C : OnePhaseDimension.ConeData n, C.Sing = {0} → SpectralLowerBound C κ → False := by
+  rintro ⟨ε, δ, hε, hδ, c, hc⟩ C hS hspec
+  exact false_of_levelCone hc hε hδ.le C hS hspec
+
+/-- **No cone with an isolated singularity.** If certificate data on `ℝ^{n-1}` satisfy the
+certificate with constants `ε > 0` and `δ ≥ 0`, there is no cone `C` in `ℝⁿ`, `n ≥ 3`, with
+`C.Sing = {0}`. -/
+theorem false_of_origCone (hn : 3 ≤ n) {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hδ : 0 ≤ δ)
+    (C : OnePhaseDimension.ConeData n) (hS : C.Sing = {0}) : False :=
+  false_of_levelCone hc.toLevel hε hδ C hS (spectralLowerBound_hardy hn C)
 
 /-- **Exclusion of cones with an isolated singularity** in `ℝⁿ`, `n ≥ 3`, from the certificate
 on `ℝ^{n-1}`. -/

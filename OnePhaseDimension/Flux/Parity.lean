@@ -139,9 +139,14 @@ namespace Coeffs
 
 variable {c : Coeffs m} {ε δ : ℝ}
 
-theorem contractG_neg (hc : CertificateHolds m ε δ c) (A : Ten2 m) (p : Ten1 m) (g : ℝ) (X : Ten3 m)
-    (l : Fin m) : c.contractG (A, -p, g) X l = c.contractG (A, p, g) X l := by
+theorem contractG_neg_of_base (hc : CertificateBaseHolds m ε δ c) (A : Ten2 m) (p : Ten1 m)
+    (g : ℝ) (X : Ten3 m) (l : Fin m) :
+    c.contractG (A, -p, g) X l = c.contractG (A, p, g) X l := by
   simp only [contractG_eq, hc.even_U, hc.even_K]
+
+theorem contractG_neg (hc : CertificateHolds m ε δ c) (A : Ten2 m) (p : Ten1 m) (g : ℝ) (X : Ten3 m)
+    (l : Fin m) : c.contractG (A, -p, g) X l = c.contractG (A, p, g) X l :=
+  contractG_neg_of_base hc.toBase A p g X l
 
 /-- `G_{lijk} X_{ijk}` is linear in `X`. -/
 theorem contractG_sub_smul (x : Ten2 m × Ten1 m × ℝ) (X Y : Ten3 m) (r : ℝ) (l : Fin m) :
@@ -156,6 +161,40 @@ theorem contractG_div (x : Ten2 m × Ten1 m × ℝ) (X : Ten3 m) (r : ℝ) (l : 
   simp only [contractG, sum_div]
   exact sum_congr rfl fun i _ ↦ sum_congr rfl fun j _ ↦ sum_congr rfl fun k _ ↦ by ring
 
+section ParityBase
+
+variable (hc : CertificateBaseHolds m ε δ c) {A : Ten2 m} {p : Ten1 m} {lam : ℝ}
+  (hp : sq1 p = 1) (hA : IsSymm2 A) (hAp : ∀ i, ∑ j, A i j * p j = lam * p i)
+include hc hp hA hAp
+
+/-- **`R^{⊗3}F = -F`** for `F_{ijk} = p_l G_{lijk}(A, p, 0)`, in paired form:
+`⟨F, R^{⊗3} Y⟩ = -⟨F, Y⟩`. -/
+theorem sum_p_contractG_act3_reflectionAlong_of_base (Y : Ten3 m) :
+    ∑ l, p l * c.contractG (A, p, 0) (act3 (reflectionAlong p) Y) l =
+      -∑ l, p l * c.contractG (A, p, 0) Y l := by
+  set R := reflectionAlong p
+  have hR : IsOrth R := isOrth_reflectionAlong hp
+  have hRp : act1 R p = -p := act1_reflectionAlong_self hp
+  have hcomm : ∀ l, c.contractG (A, p, 0) (act3 R Y) l = act1 R (c.contractG (A, p, 0) Y) l :=
+    fun l ↦ by
+      have := contractG_act_of_base hc hR A p 0 Y l
+      rwa [act2_reflectionAlong_of_eigen hp hA hAp, hRp, contractG_neg_of_base hc] at this
+  simp only [hcomm]
+  calc ∑ l, p l * act1 R (c.contractG (A, p, 0) Y) l
+      = -∑ l, act1 R p l * act1 R (c.contractG (A, p, 0) Y) l := by
+        rw [← sum_neg_distrib]
+        exact sum_congr rfl fun l _ ↦ by rw [hRp, Pi.neg_apply]; ring
+    _ = -∑ l, p l * c.contractG (A, p, 0) Y l := by rw [sum_act1_mul_act1 hR]
+
+/-- **Parity.** If `Y` is fixed by the reflection, then `p_l G_{lijk}(A, p, 0) Y_{ijk} = 0`. -/
+theorem sum_p_contractG_eq_zero_of_act3_eq_of_base {Y : Ten3 m}
+    (hY : act3 (reflectionAlong p) Y = Y) : ∑ l, p l * c.contractG (A, p, 0) Y l = 0 := by
+  have := sum_p_contractG_act3_reflectionAlong_of_base hc hp hA hAp Y
+  rw [hY] at this
+  linarith
+
+end ParityBase
+
 section Parity
 
 variable (hc : CertificateHolds m ε δ c) {A : Ten2 m} {p : Ten1 m} {lam : ℝ} (hp : sq1 p = 1)
@@ -166,27 +205,13 @@ include hc hp hA hAp
 `⟨F, R^{⊗3} Y⟩ = -⟨F, Y⟩`. -/
 theorem sum_p_contractG_act3_reflectionAlong (Y : Ten3 m) :
     ∑ l, p l * c.contractG (A, p, 0) (act3 (reflectionAlong p) Y) l =
-      -∑ l, p l * c.contractG (A, p, 0) Y l := by
-  set R := reflectionAlong p
-  have hR : IsOrth R := isOrth_reflectionAlong hp
-  have hRp : act1 R p = -p := act1_reflectionAlong_self hp
-  have hcomm : ∀ l, c.contractG (A, p, 0) (act3 R Y) l = act1 R (c.contractG (A, p, 0) Y) l :=
-    fun l ↦ by
-      have := contractG_act hc hR A p 0 Y l
-      rwa [act2_reflectionAlong_of_eigen hp hA hAp, hRp, contractG_neg hc] at this
-  simp only [hcomm]
-  calc ∑ l, p l * act1 R (c.contractG (A, p, 0) Y) l
-      = -∑ l, act1 R p l * act1 R (c.contractG (A, p, 0) Y) l := by
-        rw [← sum_neg_distrib]
-        exact sum_congr rfl fun l _ ↦ by rw [hRp, Pi.neg_apply]; ring
-    _ = -∑ l, p l * c.contractG (A, p, 0) Y l := by rw [sum_act1_mul_act1 hR]
+      -∑ l, p l * c.contractG (A, p, 0) Y l :=
+  sum_p_contractG_act3_reflectionAlong_of_base hc.toBase hp hA hAp Y
 
 /-- **Parity.** If `Y` is fixed by the reflection, then `p_l G_{lijk}(A, p, 0) Y_{ijk} = 0`. -/
 theorem sum_p_contractG_eq_zero_of_act3_eq {Y : Ten3 m} (hY : act3 (reflectionAlong p) Y = Y) :
-    ∑ l, p l * c.contractG (A, p, 0) Y l = 0 := by
-  have := sum_p_contractG_act3_reflectionAlong hc hp hA hAp Y
-  rw [hY] at this
-  linarith
+    ∑ l, p l * c.contractG (A, p, 0) Y l = 0 :=
+  sum_p_contractG_eq_zero_of_act3_eq_of_base hc.toBase hp hA hAp hY
 
 end Parity
 
@@ -388,16 +413,20 @@ theorem act3_reflectionAlong_B_sub_V :
     simp only [Gen.tri]
     linear_combination this
 
-variable {c : Gen.Coeffs (n - 1)} {ε δ : ℝ} (hc : Gen.CertificateHolds (n - 1) ε δ c)
+variable {c : Gen.Coeffs (n - 1)} {ε δ : ℝ}
+
+section Base
+
+variable (hc : Gen.CertificateBaseHolds (n - 1) ε δ c)
 include hc
 
 /-- **The boundary parity lemma**: `p_l G_{lijk} B_{ijk} = w² p_l G_{lijk} V_{ijk}` at a regular
 boundary point, with `G` evaluated at `(A, p, 0)`. -/
-theorem sum_p_contractG_B :
+theorem sum_p_contractG_B_of_base :
     ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.B l =
       J.w ^ 2 * ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.V l := by
-  have h0 := Gen.Coeffs.sum_p_contractG_eq_zero_of_act3_eq hc h.sq1_p h.isSymm2_A h.A_mulVec_p
-    (h.act3_reflectionAlong_B_sub_V hw)
+  have h0 := Gen.Coeffs.sum_p_contractG_eq_zero_of_act3_eq_of_base hc h.sq1_p h.isSymm2_A
+    h.A_mulVec_p (h.act3_reflectionAlong_B_sub_V hw)
   simp only [Gen.Coeffs.contractG_sub_smul, mul_sub, sum_sub_distrib] at h0
   have h1 : ∑ l, J.p l * (J.w ^ 2 * c.contractG (J.A, J.p, 0) J.V l) =
       J.w ^ 2 * ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.V l := by
@@ -407,11 +436,31 @@ theorem sum_p_contractG_B :
 
 /-- **Boundary contraction**:
 `p_l G_{lijk} B_{ijk} / w² = U_{jk}(S₀ + p ⊗ p)_{jk} + C_{lijk} p_l V_{ijk}`. -/
-theorem boundary_contraction_eq_V :
+theorem boundary_contraction_eq_V_of_base :
     ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.B l =
       J.w ^ 2 * (∑ j, ∑ k, c.U (J.A, J.p, 0) j k * (J.S₀ j k + J.p j * J.p k) +
         ∑ l, ∑ i, ∑ j, ∑ k, c.C (J.A, J.p, 0) l i j k * J.p l * J.V i j k) := by
-  rw [h.sum_p_contractG_B hw hc, h.sum_p_contractG_V c]
+  rw [h.sum_p_contractG_B_of_base hw hc, h.sum_p_contractG_V c]
+
+end Base
+
+variable (hc : Gen.CertificateHolds (n - 1) ε δ c)
+include hc
+
+/-- **The boundary parity lemma**: `p_l G_{lijk} B_{ijk} = w² p_l G_{lijk} V_{ijk}` at a regular
+boundary point, with `G` evaluated at `(A, p, 0)`. -/
+theorem sum_p_contractG_B :
+    ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.B l =
+      J.w ^ 2 * ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.V l :=
+  h.sum_p_contractG_B_of_base hw hc.toBase
+
+/-- **Boundary contraction**:
+`p_l G_{lijk} B_{ijk} / w² = U_{jk}(S₀ + p ⊗ p)_{jk} + C_{lijk} p_l V_{ijk}`. -/
+theorem boundary_contraction_eq_V :
+    ∑ l, J.p l * c.contractG (J.A, J.p, 0) J.B l =
+      J.w ^ 2 * (∑ j, ∑ k, c.U (J.A, J.p, 0) j k * (J.S₀ j k + J.p j * J.p k) +
+        ∑ l, ∑ i, ∑ j, ∑ k, c.C (J.A, J.p, 0) l i j k * J.p l * J.V i j k) :=
+  h.boundary_contraction_eq_V_of_base hw hc.toBase
 
 end ConeJets.IsBoundaryJet
 

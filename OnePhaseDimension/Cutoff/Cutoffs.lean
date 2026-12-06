@@ -114,7 +114,7 @@ theorem continuousAt_fluxW (hx : x ≠ 0) (hF : ContDiffAt ℝ ∞ F (radialProj
   exact (contDiff_sq2.continuous.sqrt).continuousAt.comp hT
 
 /-- `f(A, p, g)` is smooth at `x ≠ 0` with `w(x) > 0` if `F` is smooth at `x/|x|`. -/
-theorem contDiffAt_fluxF (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+theorem contDiffAt_fluxF_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ≠ 0)
     (hF : ContDiffAt ℝ ∞ F (radialProj x)) (hw : 0 < fluxW F x) :
     ContDiffAt ℝ ∞ (fluxF c F) x := by
   set y := radialProj x
@@ -124,13 +124,19 @@ theorem contDiffAt_fluxF (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
   have hev : fluxF c F =ᶠ[𝓝 x] fun z ↦ c.f (normalizedA (transTData F y (sphereFrame y) z),
       transPData F y (sphereFrame y) z, transG F z) := by
     filter_upwards [eventually_transport_defined_of_ne hx] with z hz
-    exact fluxF_eq_transported hy hz.1 hz.2 hι hc
+    exact fluxF_eq_transported_of_base hy hz.1 hz.2 hι hc
   rw [fluxW_eq_transported hy hx hne hι] at hw
   refine ContDiffAt.congr_of_eventuallyEq ?_ hev
   exact hc.smooth_f.contDiffAt.comp x ((contDiffAt_normalizedData
     (d := (transTData F y (sphereFrame y) x, transBData F y (sphereFrame y) x,
       transPData F y (sphereFrame y) x, transG F x)) (normW_pos_iff.1 hw)).comp x
     (contDiffAt_transData hF hx hne))
+
+/-- `f(A, p, g)` is smooth at `x ≠ 0` with `w(x) > 0` if `F` is smooth at `x/|x|`. -/
+theorem contDiffAt_fluxF (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+    (hF : ContDiffAt ℝ ∞ F (radialProj x)) (hw : 0 < fluxW F x) :
+    ContDiffAt ℝ ∞ (fluxF c F) x :=
+  contDiffAt_fluxF_of_base hc.toBase hx hF hw
 
 end FieldContinuity
 
@@ -261,7 +267,7 @@ namespace Gen.ConeData
 variable {n : ℕ} {C : OnePhaseDimension.ConeData n} {x : E n} {c : Coeffs (n - 1)} {ε δ : ℝ}
 
 /-- `f ≥ ε` at unit regular points of `D` with `w > 0`, if `|∇u|² ≤ 1` there. -/
-theorem fluxF_ge (hc : CertificateHolds (n - 1) ε δ c) (hx : x ∈ C.D) (hxS : x ∉ C.Sing)
+theorem fluxF_ge_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ∈ C.D) (hxS : x ∉ C.Sing)
     (h1 : ‖x‖ = 1) (hw : 0 < fluxW C.u x) (hs : ‖∇ C.u x‖ ^ 2 ≤ 1) :
     ε ≤ fluxF c C.u x := by
   have hJ := C.isConeJet_of_mem hx hxS h1
@@ -270,11 +276,17 @@ theorem fluxF_ge (hc : CertificateHolds (n - 1) ε δ c) (hx : x ∈ C.D) (hxS :
     change fluxW C.u x = _ at h3
     rw [h3] at hw
     exact normW_pos_iff.1 hw
-  have h4 := hJ.fluxF_self hc
+  have h4 := hJ.fluxF_self_of_base hc
   change fluxF c C.u x = _ at h4
   rw [h4]
   exact hc.f_ge _ _ _ hJ.isSTF2_normalizedA (sq2_normalizedA hw')
     (hJ.admissible_of_normSq_gradient_le hs)
+
+/-- `f ≥ ε` at unit regular points of `D` with `w > 0`, if `|∇u|² ≤ 1` there. -/
+theorem fluxF_ge (hc : CertificateHolds (n - 1) ε δ c) (hx : x ∈ C.D) (hxS : x ∉ C.Sing)
+    (h1 : ‖x‖ = 1) (hw : 0 < fluxW C.u x) (hs : ‖∇ C.u x‖ ^ 2 ≤ 1) :
+    ε ≤ fluxF c C.u x :=
+  fluxF_ge_of_base hc.toBase hx hxS h1 hw hs
 
 namespace IsCollar
 
@@ -282,13 +294,14 @@ variable {W : Set (E n)} {F : E n → ℝ} (h : C.IsCollar W F)
 include h
 
 /-- `f ≥ ε` at the unit points of `W ∩ closure D` where `w > 0` (by continuity from `D`). -/
-theorem fluxF_ge (hc : CertificateHolds (n - 1) ε δ c) (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1)
+theorem fluxF_ge_of_base (hc : CertificateBaseHolds (n - 1) ε δ c)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1)
     (hxW : x ∈ W) (hxD : x ∈ closure C.D) (h1 : ‖x‖ = 1) (hw : 0 < fluxW F x) :
     ε ≤ fluxF c F x := by
   have hx0 : x ≠ 0 := by rintro rfl; simp at h1
   have hxr : radialProj x = x := radialProj_of_norm_eq_one h1
   have hFs : ∀ z, ContDiffAt ℝ ∞ F z := fun z ↦ h.contDiff.contDiffAt
-  have hcont := (contDiffAt_fluxF hc hx0 (hFs _) hw).continuousAt
+  have hcont := (contDiffAt_fluxF_of_base hc hx0 (hFs _) hw).continuousAt
   have : (𝓝[C.D] x).NeBot := mem_closure_iff_nhdsWithin_neBot.1 hxD
   have hev : ∀ᶠ y in 𝓝 x, y ∈ C.D → ε ≤ fluxF c F y := by
     have hcone : IsOpen {y : E n | y ≠ 0 ∧ radialProj y ∈ W} := isOpen_cone h.isOpen
@@ -306,9 +319,15 @@ theorem fluxF_ge (hc : CertificateHolds (n - 1) ε δ c) (hs : ∀ y ∈ C.D, �
     have hzD' : radialProj z ∈ C.D := by rw [hzz]; exact hzD
     rw [hFy, (fluxF_eventuallyEq h hz0 hzW' hzD').self_of_nhds]
     rw [hWy, (fluxW_eventuallyEq h hz0 hzW' hzD').self_of_nhds] at hwy
-    exact Gen.ConeData.fluxF_ge hc hzD (h.notMem_sing hy.2) hz1 hwy (hs z hzD)
+    exact Gen.ConeData.fluxF_ge_of_base hc hzD (h.notMem_sing hy.2) hz1 hwy (hs z hzD)
   exact ge_of_tendsto (hcont.tendsto.mono_left nhdsWithin_le_nhds)
     (eventually_nhdsWithin_iff.2 hev)
+
+/-- `f ≥ ε` at the unit points of `W ∩ closure D` where `w > 0` (by continuity from `D`). -/
+theorem fluxF_ge (hc : CertificateHolds (n - 1) ε δ c) (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1)
+    (hxW : x ∈ W) (hxD : x ∈ closure C.D) (h1 : ‖x‖ = 1) (hw : 0 < fluxW F x) :
+    ε ≤ fluxF c F x :=
+  fluxF_ge_of_base h hc.toBase hs hxW hxD h1 hw
 
 end IsCollar
 

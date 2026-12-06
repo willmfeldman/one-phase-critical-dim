@@ -144,24 +144,47 @@ theorem abs_le_one_of_rQuad (hR : rQuad x = 1) (i : Fin 4) : |x i| ≤ 1 := by
 
 /-! ### The inequality -/
 
-/-- **The boundary remainder identity.** On `R = 1`,
-`24 Q² (Λ + 1/4 - 𝓢) = ∑_β (Q² e_β) 24 m_β(x)`. -/
-theorem boundary_remainder_eq (hR : rQuad x = 1) :
-    24 * certQ ^ 2 * (boundaryGram x + 1 / 4 -
-        tableCoeffs.boundaryExpr (diagA x) e5 (dvec x 4)) =
-      (elevenCoeffs.map fun t => (t.2 : ℝ) * (24 * mBeta x t.1)).sum := by
-  have h := congrArg (fun P => eval P x) eb_eq
-  simp only [eval_homog _ x hR] at h
-  rw [ebPoly, eval_sum] at h
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, eval_lamGramPoly,
-    eval_const, eval_smul, eval_sPoly, elevenPoly, eval_sum, List.map_map] at h
-  rw [show (elevenCoeffs.map fun t => (t.2 : ℝ) * (24 * mBeta x t.1)) =
-    elevenCoeffs.map ((fun P => eval P x) ∘ fun t => smul t.2 (orbitPoly t.1)) from
-    List.map_congr_left fun t _ => by simp [eval_smul, eval_orbitPoly]]
+/-- A three-term list sum of evaluations, unfolded. Stated for arbitrary polynomials, so that the
+kernel checks it once, on variables. -/
+theorem sum_map_eval_three (a b c : Poly4) :
+    ([a, b, c].map fun P => eval P x).sum = eval a x + (eval b x + (eval c x + 0)) := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+/-- The value of `ebPoly`, summand by summand. -/
+theorem eval_ebPoly : eval ebPoly x =
+    24 * certQ ^ 2 * boundaryGram x + (((6 * qInt ^ 2 : ℤ) : ℝ) +
+      (((-24 * qInt : ℤ) : ℝ) *
+        (certQ * tableCoeffs.boundaryExpr (diagA x) e5 (dvec x 4)) + 0)) := by
+  rw [ebPoly, eval_sum, sum_map_eval_three, eval_lamGramPoly, eval_const, eval_smul, eval_sPoly]
+
+/-- The value of `elevenPoly` as the orbit-sum combination. -/
+theorem eval_elevenPoly : eval elevenPoly x =
+    (elevenCoeffs.map fun t => (t.2 : ℝ) * (24 * mBeta x t.1)).sum := by
+  rw [elevenPoly, eval_sum, List.map_map]
+  congr 1
+  exact List.map_congr_left fun t _ => by simp [eval_smul, eval_orbitPoly]
+
+/-- The arithmetic of the remainder identity, on variables. -/
+theorem remainder_arith (G B E : ℝ)
+    (h : 24 * certQ ^ 2 * G + (((6 * qInt ^ 2 : ℤ) : ℝ) +
+      (((-24 * qInt : ℤ) : ℝ) * (certQ * B) + 0)) = E) :
+    24 * certQ ^ 2 * (G + 1 / 4 - B) = E := by
   rw [← h]
   simp only [qInt, certQ]
   push_cast
   ring
+
+/-- **The boundary remainder identity.** On `R = 1`,
+`24 Q² (Λ + 1/4 - 𝓢) = ∑_β (Q² e_β) 24 m_β(x)`.
+
+The large terms are moved by `rw` only and the arithmetic is done on variables
+(`remainder_arith`), so that a kernel replay never compares them by unfolding real arithmetic. -/
+theorem boundary_remainder_eq (hR : rQuad x = 1) :
+    24 * certQ ^ 2 * (boundaryGram x + 1 / 4 -
+        tableCoeffs.boundaryExpr (diagA x) e5 (dvec x 4)) =
+      (elevenCoeffs.map fun t => (t.2 : ℝ) * (24 * mBeta x t.1)).sum := by
+  refine remainder_arith _ _ _ ?_
+  rw [← eval_ebPoly, ← eval_elevenPoly, ← eval_homog ebPoly x hR, eb_eq]
 
 /-- **`𝓢 ≥ δ*` at diagonal data** with `R(x) = 1` and `∑ xᵢ ≥ 0`. -/
 theorem boundaryExpr_diag_ge (hR : rQuad x = 1) (hx : 0 ≤ ∑ i, x i) :

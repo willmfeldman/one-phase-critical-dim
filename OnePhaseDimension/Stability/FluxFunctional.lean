@@ -391,14 +391,15 @@ theorem ae_divergence_stripCut_smul (hC : HasBoundaryCharts 1 D u S) (hQ : ContD
         rw [hψ_def, stripCut_of_mem hxD, min_eq_right ((one_le_div ht).2 (not_lt.1 hut))]
       have hmax : IsLocalMax ψ x :=
         Eventually.of_forall fun y ↦ (stripCut_le_one y).trans_eq h1.symm
-      rw [hmax.fderiv_eq_zero, indicator_of_notMem (fun h ↦ hut h.2)]
+      rw [hmax.fderiv_eq_zero,
+        indicator_of_notMem (show x ∉ D ∩ {x | u x < t} from fun h ↦ hut h.2)]
       simp
   · obtain ⟨K', V, hV, -, hnn⟩ := exists_lipschitzOnWith_stripCut hC ht (hQS hxQ)
     have hmin : IsLocalMin ψ x := by
       filter_upwards [hV] with y hy
       rw [hψ_def, stripCut_of_notMem hxD]
       exact hnn y hy
-    rw [hmin.fderiv_eq_zero, indicator_of_notMem (fun h ↦ hxD h.1)]
+    rw [hmin.fderiv_eq_zero, indicator_of_notMem (show x ∉ D ∩ {x | u x < t} from fun h ↦ hxD h.1)]
     simp
 
 /-- **The strip identity.** For `t > 0`,

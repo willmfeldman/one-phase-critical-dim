@@ -72,8 +72,10 @@ theorem textbookMin_of_isLocalEnergyMinimizer {u : E d → ℝ}
   set Z := B.indicator fun y ↦ V y - G y
   have hz : MemH1Loc univ z Z := by
     refine ⟨hasWeakGradient_univ_indicator_of_h10 h10, fun K _ _ ↦ ⟨?_, ?_⟩⟩
-    · exact ((memLp_indicator_iff_restrict measurableSet_ball).2 h10.1.1).restrict K
-    · exact ((memLp_indicator_iff_restrict measurableSet_ball).2 h10.1.2.1).restrict K
+    · exact ((memLp_indicator_iff_restrict measurableSet_ball.nullMeasurableSet).2
+        h10.1.1).restrict K
+    · exact ((memLp_indicator_iff_restrict measurableSet_ball.nullMeasurableSet).2
+        h10.1.2.1).restrict K
   have hw := hu.add hz
   have hoff : ∀ᵐ y ∂(volume.restrict (univ \ B)), u y + z y = u y := by
     rw [ae_restrict_iff' (MeasurableSet.univ.diff measurableSet_ball)]

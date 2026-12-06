@@ -235,7 +235,7 @@ theorem h10_ball_of_memH1Loc {c : E d} {r : ℝ} (hr : 0 < r) {w : E d → ℝ} 
     · rw [indicator_of_mem hxB]
     · rw [indicator_of_notMem hxB, hx hxB]
   have hw2 : MemLp w 2 volume :=
-    ((memLp_indicator_iff_restrict measurableSet_ball).2 hH1.1).ae_eq hwB.symm
+    ((memLp_indicator_iff_restrict measurableSet_ball.nullMeasurableSet).2 hH1.1).ae_eq hwB.symm
   obtain ⟨hwc, hΓc⟩ := hw.2 (closedBall c r) (subset_univ _) (isCompact_closedBall c r)
   have hΓ0 : ∀ᵐ x ∂(volume.restrict (closedBall c r)ᶜ), Γ x = 0 :=
     hw.1.ae_eq_zero_of_ae_eq_zero_on isClosed_closedBall.isOpen_compl (subset_univ _)
@@ -247,7 +247,7 @@ theorem h10_ball_of_memH1Loc {c : E d} {r : ℝ} (hr : 0 < r) {w : E d → ℝ} 
     · rw [indicator_of_mem hxB]
     · rw [indicator_of_notMem hxB, hx hxB]
   have hΓ2 : MemLp Γ 2 volume :=
-    ((memLp_indicator_iff_restrict measurableSet_closedBall).2 hΓc).ae_eq hΓB.symm
+    ((memLp_indicator_iff_restrict measurableSet_closedBall.nullMeasurableSet).2 hΓc).ae_eq hΓB.symm
   -- Replace `w` by its zero extension off `B`.
   have hwg' : HasWeakGradient univ (B.indicator w) Γ := by
     obtain ⟨h1, h2, h3⟩ := hasWeakGradient_univ_iff.1 hw.1

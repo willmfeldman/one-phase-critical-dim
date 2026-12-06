@@ -146,12 +146,12 @@ lake exe cache get
 lake build
 ```
 
-- Toolchain: `leanprover/lean4:v4.35.0-rc3`; Mathlib `v4.35.0-rc3`; requires
+- Toolchain: `leanprover/lean4:v4.36.0`; Mathlib `v4.36.0`; requires
   [elliptic-bernoulli-foundations](https://github.com/willmfeldman/elliptic-bernoulli-foundations)
-  v0.4.0, [bernoulli-rectifiability](https://github.com/willmfeldman/bernoulli-rectifiability)
-  v0.4.2 and
+  v0.6.0, [bernoulli-rectifiability](https://github.com/willmfeldman/bernoulli-rectifiability)
+  v0.5.0 and
   [bernoulli-perron-variational](https://github.com/willmfeldman/bernoulli-perron-variational)
-  v0.2.1 (pinned in `lakefile.toml` and `lake-manifest.json`).
+  v0.4.0 (pinned in `lakefile.toml` and `lake-manifest.json`).
 - `lake build OnePhaseDimensionChecks` builds the kernel regression checks of the certificate
   engine, a separate library (several GB of memory per module).
 - `sorry` audit: `python3 scripts/check_integrity.py` (no `sorry`, `admit`, `axiom` or
@@ -168,6 +168,7 @@ lake build
 | `OnePhaseDimension/Certificate/` | The universal certificate and its bounds |
 | `OnePhaseDimension/Flux/`, `Stability/` | Flux fields, second variation, spherical stability |
 | `OnePhaseDimension/Cutoff/` | Cutoffs and the exclusion of the singular cones |
+| `Statements/Level.lean`, `Stability/SpectralBound.lean` | The flux and cut-off layer at a general level κ: the certificate with κ in place of the Hardy constant (`LevelCertificateHolds`), the spectral lower bound of the link (`SpectralLowerBound`), and the exclusion at level κ (`Gen.false_of_levelCone`); the Hardy constant is the case κ = β² (`spectralLowerBound_hardy`) |
 | `OnePhaseDimension/Geometry/` | Jets, rotations, polar coordinates, Hopf lemma, gradient bound |
 | `OnePhaseDimension/Reduction/` | Minimizer bridges, blowups, dimension reduction |
 | `OnePhaseDimension/LowDim/` | Dimensions one to four |

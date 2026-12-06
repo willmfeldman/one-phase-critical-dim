@@ -134,7 +134,6 @@ theorem contDiffAt_transJet (hu : ContDiffAt ℝ ∞ u (radialProj x)) (hx : x �
       fun s ↦ transFrame x₀ ι x (idx s)))).contDiffAt (n := ∞)
   exact hev.comp x (h1.prodMk h2)
 
-
 end Radial
 
 namespace Gen
@@ -242,16 +241,16 @@ theorem fluxW_eq_of_frame (hx : x ≠ 0) (hι : ∀ v, ⟪ι v, radialProj x⟫ 
   rw [fluxW, ite_eq_right hx, frameT_frameChange hy (inner_sphereFrame hy) hι,
     normW_act2 (isOrth_frameChange hy (inner_sphereFrame hy) hι)]
 
-theorem fluxH_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+theorem fluxH_eq_of_frame_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ≠ 0)
     (hι : ∀ v, ⟪ι v, radialProj x⟫ = 0) :
     fluxH c u x = c.fluxHComp (frameT u ι (radialProj x)) (frameP u ι (radialProj x))
       (u (radialProj x)) := by
   have hy := norm_radialProj hx
   rw [fluxH, ite_eq_right hx, frameT_frameChange hy (inner_sphereFrame hy) hι,
     frameP_frameChange hy (inner_sphereFrame hy) hι,
-    Coeffs.fluxHComp_act hc (isOrth_frameChange hy (inner_sphereFrame hy) hι)]
+    Coeffs.fluxHComp_act_of_base hc (isOrth_frameChange hy (inner_sphereFrame hy) hι)]
 
-theorem fluxF_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+theorem fluxF_eq_of_frame_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ≠ 0)
     (hι : ∀ v, ⟪ι v, radialProj x⟫ = 0) :
     fluxF c u x = c.f (normalizedA (frameT u ι (radialProj x)), frameP u ι (radialProj x),
       u (radialProj x)) := by
@@ -263,7 +262,7 @@ theorem fluxF_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
 
 /-- **Frame independence of `Z`.** In any orthonormal frame of `(x/|x|)^⊥`, `Z(x)` is given by the
 same formula. -/
-theorem fluxZ_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+theorem fluxZ_eq_of_frame_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ≠ 0)
     (hι : ∀ v, ⟪ι v, radialProj x⟫ = 0) :
     fluxZ c u x = ∑ l, c.fluxZComp (frameT u ι (radialProj x)) (frameB u ι (radialProj x))
         (frameP u ι (radialProj x)) (u (radialProj x)) l • frameVec ι l := by
@@ -272,8 +271,28 @@ theorem fluxZ_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
   rw [fluxZ, ite_eq_right hx]
   refine (sum_smul_frameVec_eq hy h0 hι _ _ fun i ↦ ?_).symm
   rw [frameT_frameChange hy h0 hι, frameB_frameChange hy h0 hι, frameP_frameChange hy h0 hι,
-    Coeffs.fluxZComp_act hc (isOrth_frameChange hy h0 hι)]
+    Coeffs.fluxZComp_act_of_base hc (isOrth_frameChange hy h0 hι)]
   rfl
+
+theorem fluxH_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+    (hι : ∀ v, ⟪ι v, radialProj x⟫ = 0) :
+    fluxH c u x = c.fluxHComp (frameT u ι (radialProj x)) (frameP u ι (radialProj x))
+      (u (radialProj x)) :=
+  fluxH_eq_of_frame_of_base hc.toBase hx hι
+
+theorem fluxF_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+    (hι : ∀ v, ⟪ι v, radialProj x⟫ = 0) :
+    fluxF c u x = c.f (normalizedA (frameT u ι (radialProj x)), frameP u ι (radialProj x),
+      u (radialProj x)) :=
+  fluxF_eq_of_frame_of_base hc.toBase hx hι
+
+/-- **Frame independence of `Z`.** In any orthonormal frame of `(x/|x|)^⊥`, `Z(x)` is given by the
+same formula. -/
+theorem fluxZ_eq_of_frame (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+    (hι : ∀ v, ⟪ι v, radialProj x⟫ = 0) :
+    fluxZ c u x = ∑ l, c.fluxZComp (frameT u ι (radialProj x)) (frameB u ι (radialProj x))
+        (frameP u ι (radialProj x)) (u (radialProj x)) l • frameVec ι l :=
+  fluxZ_eq_of_frame_of_base hc.toBase hx hι
 
 end Independence
 
@@ -361,31 +380,31 @@ variable {c : Coeffs (n - 1)} {ε δ : ℝ} (hι : ∀ v, ⟪ι v, x₀⟫ = 0)
 include hι
 
 /-- `Z` in the transported frame. -/
-theorem fluxZ_eq_transported (hc : CertificateHolds (n - 1) ε δ c) :
+theorem fluxZ_eq_transported_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) :
     fluxZ c u x = ∑ l, c.fluxZComp (transTData u x₀ ι x) (transBData u x₀ ι x)
       (transPData u x₀ ι x) (transG u x) l • transFrame x₀ ι x l := by
-  rw [fluxZ_eq_of_frame hc hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
+  rw [fluxZ_eq_of_frame_of_base hc hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
     frameT_transportIsometry hx₀ hx hne, frameB_transportIsometry hx₀ hx hne,
     frameP_transportIsometry hx₀ hx hne]
   rfl
 
 /-- The transported components of `Z`: `⟪τ_l(x), Z(x)⟫ = Z_l`. -/
-theorem inner_transFrame_fluxZ (hc : CertificateHolds (n - 1) ε δ c) (l : Fin (n - 1)) :
+theorem inner_transFrame_fluxZ_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (l : Fin (n - 1)) :
     ⟪transFrame x₀ ι x l, fluxZ c u x⟫ = c.fluxZComp (transTData u x₀ ι x)
       (transBData u x₀ ι x) (transPData u x₀ ι x) (transG u x) l := by
-  rw [fluxZ_eq_transported hx₀ hx hne hι hc, inner_sum]
+  rw [fluxZ_eq_transported_of_base hx₀ hx hne hι hc, inner_sum]
   simp only [inner_smul_right, inner_transFrame_transFrame hx₀ hx hne, mul_ite, mul_one,
     mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ite_true]
 
-theorem fluxH_eq_transported (hc : CertificateHolds (n - 1) ε δ c) :
+theorem fluxH_eq_transported_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) :
     fluxH c u x = c.fluxHComp (transTData u x₀ ι x) (transPData u x₀ ι x) (transG u x) := by
-  rw [fluxH_eq_of_frame hc hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
+  rw [fluxH_eq_of_frame_of_base hc hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
     frameT_transportIsometry hx₀ hx hne, frameP_transportIsometry hx₀ hx hne]
   rfl
 
-theorem fluxF_eq_transported (hc : CertificateHolds (n - 1) ε δ c) :
+theorem fluxF_eq_transported_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) :
     fluxF c u x = c.f (normalizedA (transTData u x₀ ι x), transPData u x₀ ι x, transG u x) := by
-  rw [fluxF_eq_of_frame hc hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
+  rw [fluxF_eq_of_frame_of_base hc hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
     frameT_transportIsometry hx₀ hx hne, frameP_transportIsometry hx₀ hx hne]
   rfl
 
@@ -393,6 +412,25 @@ theorem fluxW_eq_transported : fluxW u x = normW (transTData u x₀ ι x) := by
   rw [fluxW_eq_of_frame hx (inner_transportIsometry_radialProj hx₀ hι hx hne),
     frameT_transportIsometry hx₀ hx hne]
 
+/-- `Z` in the transported frame. -/
+theorem fluxZ_eq_transported (hc : CertificateHolds (n - 1) ε δ c) :
+    fluxZ c u x = ∑ l, c.fluxZComp (transTData u x₀ ι x) (transBData u x₀ ι x)
+      (transPData u x₀ ι x) (transG u x) l • transFrame x₀ ι x l :=
+  fluxZ_eq_transported_of_base hx₀ hx hne hι hc.toBase
+
+/-- The transported components of `Z`: `⟪τ_l(x), Z(x)⟫ = Z_l`. -/
+theorem inner_transFrame_fluxZ (hc : CertificateHolds (n - 1) ε δ c) (l : Fin (n - 1)) :
+    ⟪transFrame x₀ ι x l, fluxZ c u x⟫ = c.fluxZComp (transTData u x₀ ι x)
+      (transBData u x₀ ι x) (transPData u x₀ ι x) (transG u x) l :=
+  inner_transFrame_fluxZ_of_base hx₀ hx hne hι hc.toBase l
+
+theorem fluxH_eq_transported (hc : CertificateHolds (n - 1) ε δ c) :
+    fluxH c u x = c.fluxHComp (transTData u x₀ ι x) (transPData u x₀ ι x) (transG u x) :=
+  fluxH_eq_transported_of_base hx₀ hx hne hι hc.toBase
+
+theorem fluxF_eq_transported (hc : CertificateHolds (n - 1) ε δ c) :
+    fluxF c u x = c.f (normalizedA (transTData u x₀ ι x), transPData u x₀ ι x, transG u x) :=
+  fluxF_eq_transported_of_base hx₀ hx hne hι hc.toBase
 end Transported
 
 /-! ### Smoothness -/
@@ -426,7 +464,8 @@ theorem contDiffAt_normalizedData {d : Ten2 m × Ten3 m × Ten1 m × ℝ} (h : s
   refine contDiffAt_pi.2 fun i ↦ contDiffAt_pi.2 fun j ↦ ?_
   exact ContDiffAt.div (by fun_prop) hw hw0
 
-theorem contDiffAt_fluxZComp (hc : CertificateHolds m ε δ c) {d : Ten2 m × Ten3 m × Ten1 m × ℝ}
+theorem contDiffAt_fluxZComp_of_base (hc : CertificateBaseHolds m ε δ c)
+    {d : Ten2 m × Ten3 m × Ten1 m × ℝ}
     (h : sq2 d.1 ≠ 0) (l : Fin m) :
     ContDiffAt ℝ ∞ (fun d : Ten2 m × Ten3 m × Ten1 m × ℝ ↦ c.fluxZComp d.1 d.2.1 d.2.2.1 d.2.2.2 l)
       d := by
@@ -452,7 +491,8 @@ theorem contDiffAt_fluxZComp (hc : CertificateHolds m ε δ c) {d : Ten2 m × Te
   unfold Coeffs.fluxZComp Coeffs.contractG Coeffs.G Coeffs.C normalizedX
   fun_prop
 
-theorem contDiffAt_fluxHComp (hc : CertificateHolds m ε δ c) {d : Ten2 m × Ten3 m × Ten1 m × ℝ}
+theorem contDiffAt_fluxHComp_of_base (hc : CertificateBaseHolds m ε δ c)
+    {d : Ten2 m × Ten3 m × Ten1 m × ℝ}
     (h : sq2 d.1 ≠ 0) (hf : c.f (normalizedA d.1, d.2.2.1, d.2.2.2) ≠ 0) :
     ContDiffAt ℝ ∞ (fun d : Ten2 m × Ten3 m × Ten1 m × ℝ ↦ c.fluxHComp d.1 d.2.2.1 d.2.2.2) d := by
   have hw : ContDiffAt ℝ ∞ (fun d : Ten2 m × Ten3 m × Ten1 m × ℝ ↦ normW d.1) d :=
@@ -460,6 +500,17 @@ theorem contDiffAt_fluxHComp (hc : CertificateHolds m ε δ c) {d : Ten2 m × Te
   have hw0 : normW d.1 ≠ 0 := (normW_pos_iff.2 h).ne'
   have hF := hc.smooth_f.contDiffAt.comp d (contDiffAt_normalizedData h)
   exact (hw.rpow_const_of_ne hw0).mul (hF.sqrt hf)
+
+theorem contDiffAt_fluxZComp (hc : CertificateHolds m ε δ c) {d : Ten2 m × Ten3 m × Ten1 m × ℝ}
+    (h : sq2 d.1 ≠ 0) (l : Fin m) :
+    ContDiffAt ℝ ∞ (fun d : Ten2 m × Ten3 m × Ten1 m × ℝ ↦ c.fluxZComp d.1 d.2.1 d.2.2.1 d.2.2.2 l)
+      d :=
+  contDiffAt_fluxZComp_of_base hc.toBase h l
+
+theorem contDiffAt_fluxHComp (hc : CertificateHolds m ε δ c) {d : Ten2 m × Ten3 m × Ten1 m × ℝ}
+    (h : sq2 d.1 ≠ 0) (hf : c.f (normalizedA d.1, d.2.2.1, d.2.2.2) ≠ 0) :
+    ContDiffAt ℝ ∞ (fun d : Ten2 m × Ten3 m × Ten1 m × ℝ ↦ c.fluxHComp d.1 d.2.2.1 d.2.2.2) d :=
+  contDiffAt_fluxHComp_of_base hc.toBase h hf
 
 end Comp
 
@@ -492,7 +543,7 @@ theorem contDiffAt_fluxW (hx : x ≠ 0) (hu : ContDiffAt ℝ ∞ u (radialProj x
     (contDiffAt_pi.2 fun i ↦ contDiffAt_pi.2 fun j ↦ contDiffAt_transJet hu hx hne 2 _)
 
 /-- **Smoothness of `Z`** at `x ≠ 0` with `w(x) > 0`, if `u` is smooth at `x/|x|`. -/
-theorem contDiffAt_fluxZ (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+theorem contDiffAt_fluxZ_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ≠ 0)
     (hu : ContDiffAt ℝ ∞ u (radialProj x)) (hw : 0 < fluxW u x) :
     ContDiffAt ℝ ∞ (fluxZ c u) x := by
   set y := radialProj x
@@ -503,18 +554,18 @@ theorem contDiffAt_fluxZ (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
       (transBData u y (sphereFrame y) z) (transPData u y (sphereFrame y) z) (transG u z) l •
         transFrame y (sphereFrame y) z l := by
     filter_upwards [eventually_transport_defined_of_ne hx] with z hz
-    exact fluxZ_eq_transported hy hz.1 hz.2 hι hc
+    exact fluxZ_eq_transported_of_base hy hz.1 hz.2 hι hc
   rw [fluxW_eq_transported hy hx hne hι] at hw
   refine ContDiffAt.congr_of_eventuallyEq ?_ hev
   refine ContDiffAt.sum fun l _ ↦ ?_
-  have h1 := (contDiffAt_fluxZComp hc (d := (transTData u y (sphereFrame y) x,
+  have h1 := (contDiffAt_fluxZComp_of_base hc (d := (transTData u y (sphereFrame y) x,
     transBData u y (sphereFrame y) x, transPData u y (sphereFrame y) x, transG u x))
     (normW_pos_iff.1 hw) l).comp x (contDiffAt_transData hu hx hne)
   exact h1.smul (contDiffAt_transFrame hx hne l)
 
 /-- **Smoothness of `h`** at `x ≠ 0` with `w(x) > 0` and `f(x) ≠ 0`, if `u` is smooth at
 `x/|x|`. -/
-theorem contDiffAt_fluxH (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+theorem contDiffAt_fluxH_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hx : x ≠ 0)
     (hu : ContDiffAt ℝ ∞ u (radialProj x)) (hw : 0 < fluxW u x) (hf : fluxF c u x ≠ 0) :
     ContDiffAt ℝ ∞ (fluxH c u) x := by
   set y := radialProj x
@@ -524,26 +575,53 @@ theorem contDiffAt_fluxH (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
   have hev : fluxH c u =ᶠ[𝓝 x] fun z ↦ c.fluxHComp (transTData u y (sphereFrame y) z)
       (transPData u y (sphereFrame y) z) (transG u z) := by
     filter_upwards [eventually_transport_defined_of_ne hx] with z hz
-    exact fluxH_eq_transported hy hz.1 hz.2 hι hc
+    exact fluxH_eq_transported_of_base hy hz.1 hz.2 hι hc
   rw [fluxW_eq_transported hy hx hne hι] at hw
-  rw [fluxF_eq_transported hy hx hne hι hc] at hf
+  rw [fluxF_eq_transported_of_base hy hx hne hι hc] at hf
   refine ContDiffAt.congr_of_eventuallyEq ?_ hev
-  exact (contDiffAt_fluxHComp hc (d := (transTData u y (sphereFrame y) x,
+  exact (contDiffAt_fluxHComp_of_base hc (d := (transTData u y (sphereFrame y) x,
     transBData u y (sphereFrame y) x, transPData u y (sphereFrame y) x, transG u x))
     (normW_pos_iff.1 hw) hf).comp x (contDiffAt_transData hu hx hne)
 
 /-- **Smoothness of `Z` on a set.** `Z` is smooth on any set of nonzero points `x` with
 `w(x) > 0` at which `u` is smooth at `x/|x|`. -/
-theorem contDiffOn_fluxZ (hc : CertificateHolds (n - 1) ε δ c) {S : Set (E n)}
+theorem contDiffOn_fluxZ_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) {S : Set (E n)}
     (hS : ∀ x ∈ S, x ≠ 0 ∧ ContDiffAt ℝ ∞ u (radialProj x) ∧ 0 < fluxW u x) :
     ContDiffOn ℝ ∞ (fluxZ c u) S := fun x hx ↦
-  (contDiffAt_fluxZ hc (hS x hx).1 (hS x hx).2.1 (hS x hx).2.2).contDiffWithinAt
+  (contDiffAt_fluxZ_of_base hc (hS x hx).1 (hS x hx).2.1 (hS x hx).2.2).contDiffWithinAt
+
+/-- **Smoothness of `h` on a set.** -/
+theorem contDiffOn_fluxH_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) {S : Set (E n)}
+    (hS : ∀ x ∈ S, x ≠ 0 ∧ ContDiffAt ℝ ∞ u (radialProj x) ∧ 0 < fluxW u x ∧ fluxF c u x ≠ 0) :
+    ContDiffOn ℝ ∞ (fluxH c u) S := fun x hx ↦
+  (contDiffAt_fluxH_of_base hc (hS x hx).1 (hS x hx).2.1 (hS x hx).2.2.1
+    (hS x hx).2.2.2).contDiffWithinAt
+
+/-- **Smoothness of `Z`** at `x ≠ 0` with `w(x) > 0`, if `u` is smooth at `x/|x|`. -/
+theorem contDiffAt_fluxZ (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+    (hu : ContDiffAt ℝ ∞ u (radialProj x)) (hw : 0 < fluxW u x) :
+    ContDiffAt ℝ ∞ (fluxZ c u) x :=
+  contDiffAt_fluxZ_of_base hc.toBase hx hu hw
+
+/-- **Smoothness of `h`** at `x ≠ 0` with `w(x) > 0` and `f(x) ≠ 0`, if `u` is smooth at
+`x/|x|`. -/
+theorem contDiffAt_fluxH (hc : CertificateHolds (n - 1) ε δ c) (hx : x ≠ 0)
+    (hu : ContDiffAt ℝ ∞ u (radialProj x)) (hw : 0 < fluxW u x) (hf : fluxF c u x ≠ 0) :
+    ContDiffAt ℝ ∞ (fluxH c u) x :=
+  contDiffAt_fluxH_of_base hc.toBase hx hu hw hf
+
+/-- **Smoothness of `Z` on a set.** `Z` is smooth on any set of nonzero points `x` with
+`w(x) > 0` at which `u` is smooth at `x/|x|`. -/
+theorem contDiffOn_fluxZ (hc : CertificateHolds (n - 1) ε δ c) {S : Set (E n)}
+    (hS : ∀ x ∈ S, x ≠ 0 ∧ ContDiffAt ℝ ∞ u (radialProj x) ∧ 0 < fluxW u x) :
+    ContDiffOn ℝ ∞ (fluxZ c u) S :=
+  contDiffOn_fluxZ_of_base hc.toBase hS
 
 /-- **Smoothness of `h` on a set.** -/
 theorem contDiffOn_fluxH (hc : CertificateHolds (n - 1) ε δ c) {S : Set (E n)}
     (hS : ∀ x ∈ S, x ≠ 0 ∧ ContDiffAt ℝ ∞ u (radialProj x) ∧ 0 < fluxW u x ∧ fluxF c u x ≠ 0) :
-    ContDiffOn ℝ ∞ (fluxH c u) S := fun x hx ↦
-  (contDiffAt_fluxH hc (hS x hx).1 (hS x hx).2.1 (hS x hx).2.2.1 (hS x hx).2.2.2).contDiffWithinAt
+    ContDiffOn ℝ ∞ (fluxH c u) S :=
+  contDiffOn_fluxH_of_base hc.toBase hS
 
 end Smooth
 

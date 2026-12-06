@@ -146,11 +146,13 @@ theorem isCompact_certDomain : IsCompact (certDomain (m := m)) :=
 
 section Coeff
 
-variable {c : Coeffs m} {ε δ : ℝ} (hc : CertificateHolds m ε δ c)
+section
+
+variable {c : Coeffs m} {ε δ : ℝ} (hc : CertificateBaseHolds m ε δ c)
 include hc
 
 /-- The coefficients and the derivative of `f` are bounded on the coefficient domain. -/
-theorem exists_coeff_bound : ∃ K, 0 ≤ K ∧ ∀ x ∈ certDomain,
+theorem exists_coeff_bound_of_base : ∃ K, 0 ≤ K ∧ ∀ x ∈ certDomain,
     ‖c.f x‖ ≤ K ∧ ‖c.U x‖ ≤ K ∧ ‖c.K x‖ ≤ K ∧ ‖c.M x‖ ≤ K ∧ ‖c.P x‖ ≤ K ∧
       ‖fderiv ℝ c.f x‖ ≤ K := by
   have hK := isCompact_certDomain (m := m)
@@ -169,6 +171,21 @@ theorem exists_coeff_bound : ∃ K, 0 ≤ K ∧ ∀ x ∈ certDomain,
   have := abs_nonneg K1; have := abs_nonneg K2; have := abs_nonneg K3
   have := abs_nonneg K4; have := abs_nonneg K5; have := abs_nonneg K6
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> linarith
+
+end
+
+section
+
+variable {c : Coeffs m} {ε δ : ℝ} (hc : CertificateHolds m ε δ c)
+include hc
+
+/-- The coefficients and the derivative of `f` are bounded on the coefficient domain. -/
+theorem exists_coeff_bound : ∃ K, 0 ≤ K ∧ ∀ x ∈ certDomain,
+    ‖c.f x‖ ≤ K ∧ ‖c.U x‖ ≤ K ∧ ‖c.K x‖ ≤ K ∧ ‖c.M x‖ ≤ K ∧ ‖c.P x‖ ≤ K ∧
+      ‖fderiv ℝ c.f x‖ ≤ K :=
+  exists_coeff_bound_of_base hc.toBase
+
+end
 
 end Coeff
 
@@ -406,8 +423,8 @@ there is a constant `C_F ≥ 1`, depending only on the certificate, such that at
 `x₀` near which `u` is one-homogeneous, smooth and harmonic, with `w(x₀) > 0` and
 `|∇u(x₀)|² ≤ 1`, `|h| ≤ C_F w^a`, `|∇h| ≤ C_F w^a(1 + w + |B|/w)` and
 `|Z| ≤ C_F w^{2a}(1 + w + |B|/w)`. -/
-theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
-    (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) :
+theorem exists_fieldBound_const_of_base {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε) :
     ∃ Cf ≥ (1 : ℝ), ∀ (u : E n → ℝ) (x₀ : E n), IsOneHomogeneous u → ‖x₀‖ = 1 →
       ContDiffAt ℝ ∞ u x₀ → (∀ᶠ y in 𝓝 x₀, Δ u y = 0) → 0 < fluxW u x₀ →
       ‖∇ u x₀‖ ^ 2 ≤ 1 →
@@ -416,7 +433,7 @@ theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
         Cf * fluxW u x₀ ^ aExp * (1 + fluxW u x₀ + fluxBNorm u x₀ / fluxW u x₀) ∧
       ‖fluxZ c u x₀‖ ≤
         Cf * fluxW u x₀ ^ (2 * aExp) * (1 + fluxW u x₀ + fluxBNorm u x₀ / fluxW u x₀) := by
-  obtain ⟨K, hK0, hK⟩ := exists_coeff_bound hc
+  obtain ⟨K, hK0, hK⟩ := exists_coeff_bound_of_base hc
   set m : ℝ := ((n - 1 : ℕ) : ℝ) with hmdef
   have hm0 : 0 ≤ m := Nat.cast_nonneg _
   set CF := 3 * m ^ 2 + 1 with hCF
@@ -483,7 +500,7 @@ theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
     ring_nf
   refine ⟨?_, ?_, ?_⟩
   · -- `|h| ≤ C_F w^a`
-    rw [show fluxH c u x₀ = _ from hJ.fluxH_self hc,
+    rw [show fluxH c u x₀ = _ from hJ.fluxH_self_of_base hc,
       abs_of_nonneg (mul_nonneg hwa (Real.sqrt_nonneg _))]
     have hsq : √(c.f (normalizedA J.T, J.p, J.g)) ≤ 1 + K := by
       calc √(c.f (normalizedA J.T, J.p, J.g)) ≤ √((1 + K) ^ 2) :=
@@ -508,7 +525,7 @@ theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
         _ = m * (CF * K * N) ^ 2 := by
             simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
             rfl
-    have hgrad := hJ.normSq_gradient_fluxH hc hu' hw' hf
+    have hgrad := hJ.normSq_gradient_fluxH_of_base hc hu' hw' hf
     have hle : ‖∇ (fluxH c u) J.x₀‖ ^ 2 ≤ (G * K * w ^ aExp * N) ^ 2 := by
       rw [hgrad]
       have ht : 0 ≤ w ^ (2 * aExp) * (K * N) ^ 2 := by positivity
@@ -529,7 +546,7 @@ theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
       _ = _ := by ring
   · -- `|Z| ≤ C_F w^{2a} N`
     have hZ : fluxZ c u x₀ = ∑ l, c.fluxZComp J.T J.B J.p J.g l • frameVec J.ι l := by
-      rw [fluxZ_eq_of_frame hc hx0 hι, hr]
+      rw [fluxZ_eq_of_frame_of_base hc hx0 hι, hr]
       rfl
     have hl : ∀ l, |c.fluxZComp J.T J.B J.p J.g l| ≤ CZ * K * w ^ (2 * aExp) * N :=
       fun l ↦ abs_fluxZComp_le (x := (normalizedA J.T, J.p, J.g)) hK0 hK hx rfl J.B l
@@ -545,9 +562,57 @@ theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
           mul_le_mul_of_nonneg_right (by linarith [mul_nonneg hG0 hK0]) (by positivity)
       _ = _ := by ring
 
+/-- **Uniform field bounds.** For certificate data in `ℝ^{n-1}` with constants `ε > 0`, `δ`,
+there is a constant `C_F ≥ 1`, depending only on the certificate, such that at every unit vector
+`x₀` near which `u` is one-homogeneous, smooth and harmonic, with `w(x₀) > 0` and
+`|∇u(x₀)|² ≤ 1`, `|h| ≤ C_F w^a`, `|∇h| ≤ C_F w^a(1 + w + |B|/w)` and
+`|Z| ≤ C_F w^{2a}(1 + w + |B|/w)`. -/
+theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) :
+    ∃ Cf ≥ (1 : ℝ), ∀ (u : E n → ℝ) (x₀ : E n), IsOneHomogeneous u → ‖x₀‖ = 1 →
+      ContDiffAt ℝ ∞ u x₀ → (∀ᶠ y in 𝓝 x₀, Δ u y = 0) → 0 < fluxW u x₀ →
+      ‖∇ u x₀‖ ^ 2 ≤ 1 →
+      |fluxH c u x₀| ≤ Cf * fluxW u x₀ ^ aExp ∧
+      ‖∇ (fluxH c u) x₀‖ ≤
+        Cf * fluxW u x₀ ^ aExp * (1 + fluxW u x₀ + fluxBNorm u x₀ / fluxW u x₀) ∧
+      ‖fluxZ c u x₀‖ ≤
+        Cf * fluxW u x₀ ^ (2 * aExp) * (1 + fluxW u x₀ + fluxBNorm u x₀ / fluxW u x₀) :=
+  exists_fieldBound_const_of_base hc.toBase hε
+
 /-! ### The field bounds on the working cones -/
 
 namespace ConeData
+
+/-- **Uniform field bounds on a cone**, at unit regular points of `D` with `w > 0` and
+`|∇u|² ≤ 1`, with a constant independent of the cone. -/
+theorem exists_fieldBound_const_of_base {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε) :
+    ∃ Cf ≥ (1 : ℝ), ∀ (C : ConeData n) (x : E n), x ∈ C.D → x ∉ C.Sing → ‖x‖ = 1 →
+      ‖∇ C.u x‖ ^ 2 ≤ 1 → 0 < fluxW C.u x →
+      |fluxH c C.u x| ≤ Cf * fluxW C.u x ^ aExp ∧
+      ‖∇ (fluxH c C.u) x‖ ≤
+        Cf * fluxW C.u x ^ aExp * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) ∧
+      ‖fluxZ c C.u x‖ ≤
+        Cf * fluxW C.u x ^ (2 * aExp) * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) := by
+  obtain ⟨Cf, hCf, hb⟩ := Gen.exists_fieldBound_const_of_base hc hε
+  refine ⟨Cf, hCf, fun C x hx hxS hx₁ hs hw ↦ ?_⟩
+  obtain ⟨hu, hΔ⟩ := OnePhaseDimension.ConeData.contDiffAt_u_and_eventually_laplacian hx hxS
+  exact hb C.u x C.isOneHomogeneous_u hx₁ hu hΔ hw hs
+
+/-- **Uniform field bounds on original cones** (`Sing = {0}`). -/
+theorem exists_fieldBound_const_orig_of_base {c : Coeffs (n - 1)} {ε δ : ℝ}
+    (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε) :
+    ∃ Cf ≥ (1 : ℝ), ∀ (C : ConeData n), C.Sing = {0} → ∀ x ∈ C.D, ‖x‖ = 1 →
+      0 < fluxW C.u x →
+      |fluxH c C.u x| ≤ Cf * fluxW C.u x ^ aExp ∧
+      ‖∇ (fluxH c C.u) x‖ ≤
+        Cf * fluxW C.u x ^ aExp * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) ∧
+      ‖fluxZ c C.u x‖ ≤
+        Cf * fluxW C.u x ^ (2 * aExp) * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) := by
+  obtain ⟨Cf, hCf, hb⟩ := exists_fieldBound_const_of_base hc hε
+  refine ⟨Cf, hCf, fun C hS x hx hx₁ hw ↦ hb C x hx ?_ hx₁ (C.sSq_le_one hS hx) hw⟩
+  rw [hS]
+  exact C.ne_zero_of_mem_D hx
 
 /-- **Uniform field bounds on a cone**, at unit regular points of `D` with `w > 0` and
 `|∇u|² ≤ 1`, with a constant independent of the cone. -/
@@ -559,11 +624,8 @@ theorem exists_fieldBound_const {c : Coeffs (n - 1)} {ε δ : ℝ}
       ‖∇ (fluxH c C.u) x‖ ≤
         Cf * fluxW C.u x ^ aExp * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) ∧
       ‖fluxZ c C.u x‖ ≤
-        Cf * fluxW C.u x ^ (2 * aExp) * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) := by
-  obtain ⟨Cf, hCf, hb⟩ := Gen.exists_fieldBound_const hc hε
-  refine ⟨Cf, hCf, fun C x hx hxS hx₁ hs hw ↦ ?_⟩
-  obtain ⟨hu, hΔ⟩ := OnePhaseDimension.ConeData.contDiffAt_u_and_eventually_laplacian hx hxS
-  exact hb C.u x C.isOneHomogeneous_u hx₁ hu hΔ hw hs
+        Cf * fluxW C.u x ^ (2 * aExp) * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) :=
+  exists_fieldBound_const_of_base hc.toBase hε
 
 /-- **Uniform field bounds on original cones** (`Sing = {0}`). -/
 theorem exists_fieldBound_const_orig {c : Coeffs (n - 1)} {ε δ : ℝ}
@@ -574,11 +636,8 @@ theorem exists_fieldBound_const_orig {c : Coeffs (n - 1)} {ε δ : ℝ}
       ‖∇ (fluxH c C.u) x‖ ≤
         Cf * fluxW C.u x ^ aExp * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) ∧
       ‖fluxZ c C.u x‖ ≤
-        Cf * fluxW C.u x ^ (2 * aExp) * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) := by
-  obtain ⟨Cf, hCf, hb⟩ := exists_fieldBound_const hc hε
-  refine ⟨Cf, hCf, fun C hS x hx hx₁ hw ↦ hb C x hx ?_ hx₁ (C.sSq_le_one hS hx) hw⟩
-  rw [hS]
-  exact C.ne_zero_of_mem_D hx
+        Cf * fluxW C.u x ^ (2 * aExp) * (1 + fluxW C.u x + fluxBNorm C.u x / fluxW C.u x) :=
+  exists_fieldBound_const_orig_of_base hc.toBase hε
 
 end ConeData
 

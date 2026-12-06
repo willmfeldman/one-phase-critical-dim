@@ -6,6 +6,7 @@ Authors: William M. Feldman
 module
 
 public import OnePhaseDimension.Geometry.Symmetry
+import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
 # Euler relations for one-homogeneous functions

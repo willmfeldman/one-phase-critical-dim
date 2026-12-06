@@ -169,7 +169,8 @@ theorem collarGood {x : E n} (hx : x ∈ p.U) : C.CollarGood x (p.F x) := by
       exact zero_ne_one hgrad
     have hcl := mem_closure_pos_of_fderiv_ne_zero (p.isOpen_U.mem_nhds hx) hdiff.hasFDerivAt
       h0 hne
-    exact closure_mono (fun y hy ↦ p.pos_mem y hy.1 hy.2) hcl
+    refine closure_mono ?_ hcl
+    exact fun y hy ↦ p.pos_mem y hy.1 hy.2
 
 end CollarPiece
 

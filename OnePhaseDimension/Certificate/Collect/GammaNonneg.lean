@@ -81,30 +81,41 @@ theorem blockOK_17 : blockOK block17 gramCuts17 gramPreRef17 gramRef17 = true :=
 theorem blockOK_18 : blockOK block18 gramCuts18 gramPreRef18 gramRef18 = true := by
   decide +kernel
 
-/-- The collected Gram part is nonnegative on admissible data with `g² + |p|² ≤ 1`. -/
+/-- A balanced merge of polynomials with nonnegative values has a nonnegative value. Stated for
+an arbitrary list, so that the kernel checks it once, on variables. -/
+theorem eval_mergeAll_nonneg {d : CertData} {ι : ℕ → Fin 5} (l : List Poly)
+    (h : l.Forall fun P => 0 ≤ P.eval d ι) : 0 ≤ (Poly.mergeAll l).eval d ι := by
+  rw [Poly.eval_mergeAll]
+  exact List.sum_nonneg fun a ha => by
+    obtain ⟨P, hP, rfl⟩ := List.mem_map.1 ha
+    exact List.forall_iff_forall_mem.1 h P hP
+
+/-- The collected Gram part is nonnegative on admissible data with `g² + |p|² ≤ 1`.
+
+The 19 block bounds are passed to `eval_mergeAll_nonneg` as they are, without unfolding the sum
+of the values, so that a kernel replay stays cheap. -/
 theorem gammaPoly_eval_nonneg_of {d : CertData} (hd : d.Admissible)
     (hχ : ∑ a, d.p a ^ 2 + d.g ^ 2 ≤ 1) (ι : ℕ → Fin 5) : 0 ≤ gammaPoly.eval d ι := by
-  have h00 := gramBlock_eval_nonneg ι hd hχ gramPre_00 gramBlock_00 blockOK_00
-  have h01 := gramBlock_eval_nonneg ι hd hχ gramPre_01 gramBlock_01 blockOK_01
-  have h02 := gramBlock_eval_nonneg ι hd hχ gramPre_02 gramBlock_02 blockOK_02
-  have h03 := gramBlock_eval_nonneg ι hd hχ gramPre_03 gramBlock_03 blockOK_03
-  have h04 := gramBlock_eval_nonneg ι hd hχ gramPre_04 gramBlock_04 blockOK_04
-  have h05 := gramBlock_eval_nonneg ι hd hχ gramPre_05 gramBlock_05 blockOK_05
-  have h06 := gramBlock_eval_nonneg ι hd hχ gramPre_06 gramBlock_06 blockOK_06
-  have h07 := gramBlock_eval_nonneg ι hd hχ gramPre_07 gramBlock_07 blockOK_07
-  have h08 := gramBlock_eval_nonneg ι hd hχ gramPre_08 gramBlock_08 blockOK_08
-  have h09 := gramBlock_eval_nonneg ι hd hχ gramPre_09 gramBlock_09 blockOK_09
-  have h10 := gramBlock_eval_nonneg ι hd hχ gramPre_10 gramBlock_10 blockOK_10
-  have h11 := gramBlock_eval_nonneg ι hd hχ gramPre_11 gramBlock_11 blockOK_11
-  have h12 := gramBlock_eval_nonneg ι hd hχ gramPre_12 gramBlock_12 blockOK_12
-  have h13 := gramBlock_eval_nonneg ι hd hχ gramPre_13 gramBlock_13 blockOK_13
-  have h14 := gramBlock_eval_nonneg ι hd hχ gramPre_14 gramBlock_14 blockOK_14
-  have h15 := gramBlock_eval_nonneg ι hd hχ gramPre_15 gramBlock_15 blockOK_15
-  have h16 := gramBlock_eval_nonneg ι hd hχ gramPre_16 gramBlock_16 blockOK_16
-  have h17 := gramBlock_eval_nonneg ι hd hχ gramPre_17 gramBlock_17 blockOK_17
-  have h18 := gramBlock_eval_nonneg ι hd hχ gramPre_18 gramBlock_18 blockOK_18
-  simp only [gammaPoly, Poly.eval_mergeAll, List.map_cons, List.map_nil, List.sum_cons,
-    List.sum_nil]
-  linarith
+  rw [gammaPoly]
+  exact eval_mergeAll_nonneg _
+    ⟨gramBlock_eval_nonneg ι hd hχ gramPre_00 gramBlock_00 blockOK_00,
+    gramBlock_eval_nonneg ι hd hχ gramPre_01 gramBlock_01 blockOK_01,
+    gramBlock_eval_nonneg ι hd hχ gramPre_02 gramBlock_02 blockOK_02,
+    gramBlock_eval_nonneg ι hd hχ gramPre_03 gramBlock_03 blockOK_03,
+    gramBlock_eval_nonneg ι hd hχ gramPre_04 gramBlock_04 blockOK_04,
+    gramBlock_eval_nonneg ι hd hχ gramPre_05 gramBlock_05 blockOK_05,
+    gramBlock_eval_nonneg ι hd hχ gramPre_06 gramBlock_06 blockOK_06,
+    gramBlock_eval_nonneg ι hd hχ gramPre_07 gramBlock_07 blockOK_07,
+    gramBlock_eval_nonneg ι hd hχ gramPre_08 gramBlock_08 blockOK_08,
+    gramBlock_eval_nonneg ι hd hχ gramPre_09 gramBlock_09 blockOK_09,
+    gramBlock_eval_nonneg ι hd hχ gramPre_10 gramBlock_10 blockOK_10,
+    gramBlock_eval_nonneg ι hd hχ gramPre_11 gramBlock_11 blockOK_11,
+    gramBlock_eval_nonneg ι hd hχ gramPre_12 gramBlock_12 blockOK_12,
+    gramBlock_eval_nonneg ι hd hχ gramPre_13 gramBlock_13 blockOK_13,
+    gramBlock_eval_nonneg ι hd hχ gramPre_14 gramBlock_14 blockOK_14,
+    gramBlock_eval_nonneg ι hd hχ gramPre_15 gramBlock_15 blockOK_15,
+    gramBlock_eval_nonneg ι hd hχ gramPre_16 gramBlock_16 blockOK_16,
+    gramBlock_eval_nonneg ι hd hχ gramPre_17 gramBlock_17 blockOK_17,
+    gramBlock_eval_nonneg ι hd hχ gramPre_18 gramBlock_18 blockOK_18⟩
 
 end OnePhaseDimension.Certificate.Collect

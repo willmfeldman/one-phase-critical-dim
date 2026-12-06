@@ -392,7 +392,7 @@ theorem exists_contDiff_hasCompactSupport_integral_sq_pos :
     ∃ ψ : ℝ → ℝ, ContDiff ℝ ∞ ψ ∧ HasCompactSupport ψ ∧ 0 < ∫ t, ψ t ^ 2 := by
   let b : ContDiffBump (0 : ℝ) := ⟨1, 2, one_pos, one_lt_two⟩
   refine ⟨⇑b, b.contDiff, b.hasCompactSupport, ?_⟩
-  refine Continuous.integral_pos_of_hasCompactSupport_nonneg_nonzero (x := 0)
+  refine Continuous.integral_pos_of_hasCompactSupport_nonneg_ne_zero (x := 0)
     (b.continuous.pow 2) (hasCompactSupport_sq b.hasCompactSupport) (fun t ↦ sq_nonneg _) ?_
   simp [b.one_of_mem_closedBall (Metric.mem_closedBall_self zero_le_one)]
 

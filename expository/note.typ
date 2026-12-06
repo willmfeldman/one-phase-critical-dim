@@ -429,7 +429,9 @@ In this example $(x, y)$ is the _base_: the data on which the unknown $F$ is all
 derivative $eta = y'$ is the _fiber_: it appears only after differentiating, it is not determined by the base,
 so the pointwise inequality must hold for all of its values; and differentiation is linear in it. A
 function on the base whose derivative along every jet bounds the integrand, for every value of the fiber,
-is what we call a _calibration in jet space_.
+is what we call a _calibration in jet space_. Because the integrand, and the calibration $F = rho(x) y^2$ of the
+example, are homogeneous of degree two in $(y, eta)$, the size of $y$ scales out of the problem and the coefficients
+depend on $x$ alone. In @sec:ansatz the size of the Hessian is scaled out of the jet of the cone in the same way.
 
 The Bernoulli problem differs in direction. Wirtinger's inequality is a _stability_ statement, proved
 for all $y$. For cones we want _instability_: $h$ and $Z$ are built from the jet of the cone itself, and
@@ -453,8 +455,8 @@ should have. The next section makes these choices.
 = The ansatz <sec:ansatz>
 
 We now decide what $h$ is built from and what form it takes. Two principles guide the choices: the test
-must see the nonflatness of the cone, and it must respect the scaling of the problem. Identities satisfied
-by cones are not needed yet; they enter in @sec:toys, when a concrete choice is tested.
+must see the nonflatness of the cone, and it must respect the scaling of the problem. Apart from the equation @eq:link
+itself, identities satisfied by cones are not needed yet; they enter in @sec:toys, when a concrete choice is tested.
 
 == Which quantity should $h$ be built from?
 
@@ -478,8 +480,8 @@ these as the base and let $h$ be a power of $w$ times an unknown function of the
 $ h = w^a sqrt(f(A, p, g)), wide a > 0, quad f > 0. $ <eq:h-ansatz>
 The square root is there because the inequalities involve $h^2 = w^(2a) f$, which is then linear in the
 unknown $f$; as in @ex:wirtinger, linearity in the unknowns keeps the search convex. The fiber consists of
-what appears only after differentiating: the third derivatives of $g$ (that is, $nabla T$), and $w$ itself,
-which has been scaled out of the base. The flux $Z$ will be chosen in the same spirit. Its simplest choice
+what appears only after differentiating: the third derivatives of $g$ (that is, $nabla T$), and the size $w$ itself,
+which has been scaled out of the base and reappears when $p$ is differentiated, since $nabla p = T - g Id$. The flux $Z$ will be chosen in the same spirit. Its simplest choice
 is a multiple of $h nabla h$, as in @eq:Q, and the simplest instance of @eq:h-ansatz is $f = 1$. We try this
 first.
 
@@ -537,8 +539,11 @@ $partial Omega$ and is not constant since $T equiv.not 0$. The strong maximum pr
 $chi > 0$ inside and $2 T(N, N) = partial_N (g^2 + |p|^2) < 0$ on $partial Omega$, and tangential differentiation of
 $g^2 + |p|^2 = 1$ gives $T(N, tau) = 0$ for tangent vectors $tau$.
 
+Since $nabla g = N$ on $partial Omega$, the derivative of $N$ along a tangent vector $tau$ is $nabla^2 g (tau) = T(tau)$: the shape operator of
+$partial Omega$ is the restriction of $T$ to tangent vectors, its principal curvatures are the tangential eigenvalues of $T$, and
+$H = sum_alpha T(tau_alpha, tau_alpha) = -T(N, N)$ for an orthonormal frame $(tau_alpha)$ of $T partial Omega$.
 Let $kappa = H\/w > 0$ be the _normalized mean curvature_; then $A N = -kappa N$. Differentiating $T(N, tau) = 0$
-and the trace condition along $partial Omega$ shows that every component of $nabla T$ with an odd number of normal
+along $partial Omega$, and using $tr nabla_N T = 0$, shows that every component of $nabla T$ with an odd number of normal
 slots is determined by $T$:
 $ nabla_N T_(alpha beta) = -w^2 (kappa A + A^2)_(alpha beta), quad nabla_N T_(N N) = w^2, $ <eq:odd-jets>
 for tangential $alpha, beta$, while the components with an even number of normal slots involve tangential
@@ -593,40 +598,52 @@ then turns @eq:target into polynomial inequalities in finitely many variables.
 
 #question[What extra freedom could repair the plain power?]
 
-Two kinds. First, the weight $f$ in @eq:h-ansatz, which can be small on bad boundary shapes and large
-elsewhere. Second, a flux $Z$ that is no longer a multiple of $nabla (h^2)$, so that $N dot Z$ decouples from
-$partial_N h$ and can be adjusted on the bad shapes. (The certificate on $RR^3$ in @sec:low uses only the second
-freedom: $f = 1$, with extra flux terms. This is where the real gain lies.)
+Two kinds. First, the weight $f$ in @eq:h-ansatz, which lets the test function put different weight on
+different Hessian shapes, so that the balance between the interior and the boundary can be struck differently
+on different shapes. Second, a flux $Z$ that is no longer a multiple of $nabla (h^2)$, so that $N dot Z$ decouples from
+$partial_N h$ and can be adjusted on the bad shapes. The second freedom is the more powerful one: the certificate
+for links in $S^3$ described in @sec:low uses only it, with $f = 1$ and extra flux terms.
 
 == Letting the weight see $p$ and $g$
 
 The interior and the boundary differ in the values of $(p, g)$: by @lem:signs, $chi > 0$ in $Omega$, while
 $g = 0$ and $|p| = 1$ on $partial Omega$. A weight $f(A, p, g)$ can therefore behave differently at the boundary and in
 the interior. The base is the compact set
-$ cal(K)_m = {(A, p, g) : A in STF^2(RR^m), |A| = 1, chi = 1 - |p|^2 - g^2 >= 0}, $
-and the gradient bound enters the algebra as the single constraint $chi >= 0$.
+$ cal(K)_m = {(A, p, g) in STF^2(RR^m) times RR^m times RR : |A| = 1, thin chi = 1 - |p|^2 - g^2 >= 0}, $
+and the gradient bound enters the algebra as the single constraint $chi >= 0$. By @lem:signs, at every
+point of $overline(Omega)$ where $w > 0$ the triple $(A, p, g)$ lies in $cal(K)_m$.
 
 To differentiate functions on the base along the cone we use the chain rule and
 $ nabla_l A_(i j) = X_(l i j) - q_l A_(i j), quad nabla_l p_i = w A_(l i) - g delta_(l i), quad nabla_l g = p_l, quad nabla_l w = w q_l, $ <eq:generator>
-which follow from the definitions. For a function $phi(A, p, g)$, $nabla_l phi$ is thus a polynomial in the base and
-fiber variables, linear in the fiber, exactly as $F_x + F_y eta$ was in @ex:wirtinger. From now on we treat $w$
-and $X$ as free variables in this expression; $w$ enters only linearly, so forgetting that $w = |T|$ is a harmless
-relaxation.
+which follow from the definitions ($w^2 = T_(j k) T_(j k)$, $A = T\/w$, $T = nabla^2 g + g Id$). So for a smooth
+function $phi$ of $(A, p, g)$ that is orthogonally invariant (if scalar valued) or equivariant (if tensor valued),
+so that $phi(A, p, g)$ is a well-defined field on $Omega$, the chain rule in an orthonormal frame that is parallel at
+the point shows that $nabla_l (phi(A, p, g))$ equals
+$ D_l phi := lr(dif / (dif tau) |)_(tau = 0) thin phi(A + tau (X_l - q_l A), thin p + tau (w A e_l - g e_l), thin g + tau p_l), $ <eq:D>
+where $X_l$ is the matrix with entries $X_(l i j)$ and $e_l$ is the $l$-th basis vector. The point of the notation
+is that the right side of @eq:D makes sense for _arbitrary_ values of $(A, p, g, X, w)$: it is of degree at most one in
+the fiber $(X, w)$, with coefficients depending on the base, exactly as $F_x + F_y eta$ was in @ex:wirtinger. From now
+on we treat $w$ and $X$ as free variables in this expression; forgetting that $w = |T|$ and $X = nabla T \/ w$ is a
+relaxation, which can only make the inequalities harder to satisfy.
 
 == The general flux
 
 #question[What is the most general flux built from the jet that we can hope to control?]
 
 $Z$ should have the same homogeneity as $h nabla h$, namely $w^(2a)$ times terms of degree at most one in the
-fiber variables $X$ and $w$. So
+fiber variables $X$ and $w$. (A term quadratic in $X$ would put into $dv Z$ products of $X$ with the fourth
+derivatives of $g$, which, as we are about to see, are largely undetermined.) So
 $ Z_l = w^(2a) (Gamma_(l i j k) X_(i j k) + w M_l + P_l), $
-with coefficients $Gamma$, $M$, $P$ depending on the base and equivariant under rotations. For the plain power,
+with coefficients $Gamma$, $M$, $P$ depending on the base. The coefficients must be _equivariant_ under the
+orthogonal group: $Gamma(O A O^T, O p, g) = O dot Gamma(A, p, g)$ for every orthogonal $O$, with $O$ acting on each slot, and
+similarly for the others. This is what makes $Z$ a vector field on $Omega$, independent of the orthonormal frame in
+which $A$, $p$ and $X$ are written, and likewise $f$ must be invariant. For the plain power,
 $Gamma_(l i j k) = c delta_(l i) A_(j k)$ and $M = P = 0$. But $dv Z$ now contains $nabla X$, that is, all fourth
 derivatives of $g$, and we must ask what the equation says about them.
 
 A lower-order model shows what to expect. In the plane, let $u$ be harmonic, and consider a field $Y(u, nabla u)$
-built from the one-jet. Then $dv Y = partial_u Y_i thin partial_i u + partial_(p_j) Y_i thin partial_i partial_j u$. The trace-free part of the
-Hessian is not determined by the one-jet and enters linearly, so a lower bound independent of it requires
+built from the one-jet. Then $dv Y = partial_u Y_i thin partial_i u + partial_(p_j) Y_i thin partial_i partial_j u$. The Hessian is trace-free but
+otherwise not determined by the one-jet, and it enters linearly, so a lower bound independent of it requires
 the symmetric part of $partial_p Y$ to be a multiple of the identity; the antisymmetric part of $partial_p Y$ pairs to zero
 with the symmetric Hessian and is unrestricted.
 
@@ -634,10 +651,11 @@ For cones, at a point $nabla_l nabla_i T_(j k)$ is symmetric in $(i, j, k)$, and
 determined: the trace in $(l, i)$, which is $Delta T = m T$ by @prop:interior, and the antisymmetric part in
 $(l, i)$, which is the curvature of the sphere acting on $T$:
 $ nabla_l nabla_i T_(j k) - nabla_i nabla_l T_(j k) = delta_(l j) T_(i k) + delta_(l k) T_(i j) - delta_(i j) T_(l k) - delta_(i k) T_(l j). $ <eq:commutator>
-The remaining, symmetric trace-free, part is free and would enter $dv Z$ linearly; a term linear in a free
-variable destroys any lower bound. So, as in the planar model, the coefficient $Gamma$ should see only the trace
-and the antisymmetric part: after symmetrizing in $(i, j, k)$, which does not change $Gamma_(l i j k) X_(i j k)$, we may
-take
+The remaining part, the trace-free part of the full symmetrization of $nabla_l nabla_i T_(j k)$ in $(l, i, j, k)$, is free
+and would enter $dv Z$ linearly; a term linear in a free variable destroys any lower bound. So, as in the planar
+model, the coefficient $Gamma$ should see only the trace and the antisymmetric part. Since $Gamma$ is paired only with
+tensors symmetric in $(i, j, k)$, one checks that this happens exactly when the pairing is unchanged if $Gamma$ is
+replaced by a tensor of the form
 $ Gamma_(l i j k) = delta_(l i) U_(j k) + C_(l i j k), wide C_(l i j k) = -C_(i l j k), $
 with unknown tensors $U$ and $C$. Then
 $ Z_l = w^(2a) (U_(j k) X_(l j k) + C_(l i j k) X_(i j k) + w M_l + P_l), $ <eq:ansatz>
@@ -650,92 +668,329 @@ X_(i j k)$, and the even-normal components of $nabla T$ are undetermined by @eq:
 functions of $p$, then at a boundary point the three-tensor $p_l Gamma_(l i j k)$ is odd under the reflection in $p^perp$,
 which fixes $A$ (as $p$ is an eigenvector) and reverses $p$. A tensor odd under this reflection has no
 components with an even number of normal slots, so the undetermined part drops out. Finally, $p dot P$ would
-contribute to $N dot Z$ at order $w^(2a)$, below the order $w^(2a+1)$ of every other boundary term; to keep the
+contribute to $N dot Z$ a term of order $w^(2a)$, while every other boundary term is of order $w^(2a+1)$; to keep the
 boundary inequality homogeneous in $w$ we require $P = 0$ when $g = 0$. To summarize: the unknowns are
-$f, U, C, M, P$, functions on the base, equivariant under rotations, with $U$ and $C$ even in $p$, $C$
-antisymmetric in its first two slots, and $P = 0$ at $g = 0$.
+$f, U, C, M, P$, functions of $(A, p, g)$, equivariant under the orthogonal group ($f$ invariant), with $U$ and $C$
+even in $p$, $C$ antisymmetric in its first two slots, and $P = 0$ at $g = 0$. We keep writing
+$Gamma_(l i j k) = delta_(l i) U_(j k) + C_(l i j k)$, so that $Z_l = w^(2a) (Gamma_(l i j k) X_(i j k) + w M_l + P_l)$.
 
 == From the target inequalities to two polynomials
 
-#question[How do we turn @eq:target for this ansatz into something checkable?]
+#question[How do we turn @eq:target, for this ansatz, into something checkable?]
 
-_The divergence._ By @eq:generator, $nabla_l w^(2a) = 2a w^(2a) q_l$ and $nabla_l X_(i j k) = nabla_l nabla_i T_(j k) \/ w - q_l
-X_(i j k)$. Applying the product rule to @eq:ansatz and using @eq:fourth,
-$ w^(-2a) dv Z = & m U_(j k) A_(j k) + C_(l i j k)(delta_(l j) A_(i k) + delta_(l k) A_(i j)) + (nabla_l U_(j k) + (2a - 1) q_l U_(j k)) X_(l j k) \
-  & + (nabla_l C_(l i j k) + (2a - 1) q_l C_(l i j k)) X_(i j k) + w (nabla_l M_l + (2a + 1) q_l M_l) + nabla_l P_l + 2a q_l P_l, $
-where $nabla_l$ of a coefficient is computed by the chain rule from @eq:generator. This is a polynomial in the base and
-fiber variables.
+First let us restate what has to be proved, in the form in which it will be used. With $h = w^a sqrt(f)$ as in
+@eq:h-ansatz and $Z$ as in @eq:ansatz, we want a constant $epsilon > 0$ such that
+$ dv Z - |nabla h|^2 - beta_m^2 h^2 >= epsilon w^(2a) quad "in" Omega inter {w > 0}, wide N dot Z + H h^2 >= 0 quad "on" partial Omega. $ <eq:goal>
+This is @eq:target, imposed where the ansatz is defined (recall that $w > 0$ on $partial Omega$ by @lem:signs), with a
+margin $epsilon w^(2a)$ as in @eq:margin; it is comparable to $h^2 = w^(2a) f$, since $f$ will be bounded above and below. The
+margin produces the contradiction in @sec:integration, where the errors made by cutting off near the zeros of $w$
+are compared with it, and in @sec:certificate it is also what lets a numerically found certificate survive rounding.
 
-_The test function._ $|nabla h|^2 = h^2 |nabla log h|^2$ is rational in $f$, since $nabla log h = a q + nabla f \/ (2f)$. A free
-vector $ell$ linearizes it, exactly as the square $(eta - rho y)^2$ did in @ex:wirtinger: for every $ell$,
-$ f |ell|^2 - 2 f ell dot nabla log h = f |ell - nabla log h|^2 - f |nabla log h|^2, $
-with equality at $ell = nabla log h$, and $2 f nabla log h = nabla f + 2a q f$.
+The strategy is to express the left sides of @eq:goal through the variables $A, p, g, X, w$ alone. Once they are
+universal functions of these variables, with no other trace of the cone, we can require the inequalities at
+_every_ value of the variables, and the cone disappears from the problem. Two properties are wanted, both
+familiar from @ex:wirtinger: the functions should be polynomials, so that the question is algebraic, and they
+should be linear in the unknowns $f, U, C, M, P$, so that the search for the unknowns is convex. Every term of the
+interior inequality carries the factor $w^(2a)$, so we divide by it and treat the three terms in turn.
 
-_The margin._ As in @eq:margin we ask for $epsilon w^(2a)$, the natural size of $h^2 = w^(2a) f$. The margin is needed
-twice: for the contradiction, and to absorb the errors of the cutoffs in @sec:integration.
+_The divergence._ By @eq:generator, $nabla_l w^(2a) = 2a w^(2a) q_l$ and $nabla_l X_(i j k) = nabla_l nabla_i T_(j k) \/ w - q_l X_(i j k)$,
+and the derivative of a coefficient along the cone is $D_l$ of that coefficient, by @eq:D. Applying the product rule to
+$Z_l = w^(2a) (Gamma_(l i j k) X_(i j k) + w M_l + P_l)$, and using @eq:fourth for the fourth derivatives of $g$,
+$ w^(-2a) dv Z = & m U_(j k) A_(j k) + C_(l i j k)(delta_(l j) A_(i k) + delta_(l k) A_(i j)) + (D_l Gamma_(l i j k) + (2a - 1) q_l Gamma_(l i j k)) X_(i j k) \
+  & quad "" + w (D_l M_l + (2a + 1) q_l M_l) + D_l P_l + 2a q_l P_l . $ <eq:divZ>
+The three coefficients of $q$ come from differentiating $w^(2a) X$, $w^(2a + 1)$ and $w^(2a)$. The right side is a
+polynomial in the variables, linear in $U, C, M, P$.
 
-Before stating the result, here are all the variables that occur, with the only information about the cone
-that will be used.
+_The Hardy term_ is $beta_m^2 h^2 = beta_m^2 w^(2a) f$, which is linear in $f$.
 
-#align(center, {
-  set text(size: 9.5pt)
-  table(
-    columns: (auto, auto, auto),
-    align: (center, left, left),
-    stroke: none,
-    inset: (x: 7pt, y: 4pt),
-    table.hline(stroke: 0.8pt),
-    table.header([*variable*], [*geometric value*], [*constraint used*]),
-    table.hline(stroke: 0.5pt),
-    [$A$], [$T \/ w$], [$A in STF^2 (RR^m)$, $|A| = 1$],
-    [$p, g$], [$nabla g$, $g$], [$chi = 1 - |p|^2 - g^2 >= 0$],
-    [$X$], [$nabla T \/ w$], [$X in STF^3 (RR^m)$, otherwise free],
-    [$w$], [$|T|$], [free],
-    [$ell$], [$nabla log h$], [free],
-    [$q$], [$nabla log w$], [derived: $q_l = X_(l j k) A_(j k)$],
-    table.hline(stroke: 0.8pt),
-  )
-})
+_The gradient term_ is the one place where an idea is needed. Since $h = w^a sqrt(f)$ is a product, its gradient
+is most conveniently written through the logarithmic derivative, which turns the product into a sum:
+$log h = a log w + (1\/2) log f$. Both gradients on the right are already under control: $nabla log w = q$ is the contraction $X_(l j k) A_(j k)$ of the variables, and $nabla log f = D f \/ f$ by
+@eq:D, where $D f = (D_1 f, dots, D_m f)$. So
+$ nabla log h = a q + (D f) / (2 f), $
+and since $|nabla h|^2 = h^2 |nabla log h|^2$ and $h^2 = w^(2a) f$,
+$ w^(-2a) |nabla h|^2 = f |nabla log h|^2 = (|D f + 2 a q f|^2) / (4 f). $ <eq:grad-h>
+The unknown $f$ now appears in a denominator, so this term is neither polynomial nor linear in $f$. The idea is
+to complete a square, as in @ex:wirtinger, but in the opposite direction: there a square was completed to
+eliminate the free variable $eta$, and here one is created to bring in a new free variable. For $f > 0$ and vectors
+$nu, ell in RR^m$,
+$ nu dot ell - f |ell|^2 = (|nu|^2) / (4 f) - f lr(|ell - nu / (2 f)|)^2, $ <eq:legendre>
+so $abs(nu)^2 \/ (4 f)$ is the largest value of $nu dot ell - f |ell|^2$, an expression linear in $(f, nu)$, attained exactly at
+$ell = nu \/ (2f)$. Let $E = w^(-2a) (dv Z - beta_m^2 h^2)$, the right side of @eq:divZ minus $beta_m^2 f$, and take $nu = D f + 2a q f$, so that
+$nu \/ (2f) = nabla log h$. The interior inequality $E - abs(nu)^2 \/ (4f) >= epsilon$ then holds if and only if
+$ E - nu dot ell + f |ell|^2 >= epsilon quad "for every" ell in RR^m , $
+and this condition is polynomial and linear in $f$ and $D f$. So we add a free vector $ell$ to the variables; its
+geometric value is $nabla log h$. In @ex:wirtinger the nonlinear Riccati inequality appeared only after optimizing
+over the free variable $eta$; in the same way, a condition that is nonlinear in the unknowns has been replaced by a
+family of linear conditions indexed by a new free variable.
+
+_The boundary._ On $partial Omega$ the natural size is $w^(2a + 1)$, because $H = kappa w$ with $kappa > 0$ (@lem:signs). There
+$p = N$ and $g = 0$, so $P = 0$, and by the parity argument above only the components of $nabla T$ with an odd number
+of normal slots contribute to $N_l Gamma_(l i j k) X_(i j k)$. By @eq:odd-jets these components are those of $w^2$ times the
+explicit tensor
+$ Theta_(i j k) = p_i p_j p_k - p_i (kappa A + A^2)_(j k) - p_j (kappa A + A^2)_(i k) - p_k (kappa A + A^2)_(i j) . $ <eq:Theta>
+Indeed, since $(kappa A + A^2) p = 0$, the only nonzero components of $Theta$ in a frame with last vector $p = N$ are
+$Theta_(N alpha beta) = -(kappa A + A^2)_(alpha beta)$ (and their permutations) and $Theta_(N N N) = 1$, which are those of @eq:odd-jets divided by $w^2$. Hence $N_l Gamma_(l i j k) X_(i j k) = w p_l Gamma_(l i j k) Theta_(i j k)$, and
+$ w^(-2a-1) (N dot Z + H h^2) = kappa f + p_l Gamma_(l i j k) Theta_(i j k) + p_l M_l , $ <eq:bdry-flux>
+with the coefficients evaluated at $(A, N, 0)$. No fiber variable is left: at the boundary everything is determined
+by the matrix $A$ and the direction $p = N$, which is one of its eigenvectors.
+
+We now record the two expressions just computed as functions of free variables. Evaluated on the jet of a cone,
+and at $ell = nabla log h$, the first is the interior defect in @eq:goal divided by $w^(2a)$, and the second is the boundary
+flux divided by $w^(2a + 1)$. As functions, however, they depend only on the unknown coefficients $f, U, C, M, P$,
+and not on any cone. If the first is at least $epsilon$ and the second is nonnegative on a set that contains every jet a
+cone can produce, then @eq:goal holds for every cone at once. @tab:variables lists the variables, their geometric values, and the only
+information about these values that will be used.
+
+#figure(
+  {
+    set text(size: 9.5pt)
+    table(
+      columns: (auto, auto, auto),
+      align: (center, left, left),
+      stroke: none,
+      inset: (x: 7pt, y: 4pt),
+      table.hline(stroke: 0.8pt),
+      table.header([*variable*], [*geometric value*], [*constraint used*]),
+      table.hline(stroke: 0.5pt),
+      table.cell(colspan: 3, align: left)[_at a point of $Omega$ where $w > 0$_],
+      [$A$], [$T \/ w$], [$A in STF^2 (RR^m)$, $|A| = 1$],
+      [$p, g$], [$nabla g$, $g$], [$|p|^2 + g^2 <= 1$],
+      [$X$], [$nabla T \/ w$], [$X in STF^3 (RR^m)$],
+      [$w$], [$|T|$], [$w in RR$],
+      [$ell$], [$nabla log h$], [$ell in RR^m$],
+      table.hline(stroke: 0.3pt),
+      table.cell(colspan: 3, align: left)[_at a point of $partial Omega$_],
+      [$A$], [$T \/ w$], [$A in STF^2 (RR^m)$, $|A| = 1$, $A p = -kappa p$ with $kappa = H\/w > 0$],
+      [$p, g$], [$N$, $0$], [$|p| = 1$, $g = 0$],
+      table.hline(stroke: 0.8pt),
+    )
+  },
+  caption: [The variables of the interior and boundary polynomials.],
+) <tab:variables>
 
 #definition(name: [Interior and boundary polynomials])[
-  The _interior polynomial_ $cal(I)_m$ is the right side of the formula for $w^(-2a) dv Z$ above, minus
-  $beta_m^2 f$, plus $f |ell|^2 - (nabla_l f + 2a q_l f) ell_l$. The _boundary polynomial_ is
-  $ cal(B)_m = kappa f + p_l U_(j k) V_(l j k) + p_l C_(l i j k) V_(i j k) + p_l M_l, $
-  evaluated at $g = 0$, $|p| = 1$, $A p = -kappa p$, where $V$ is the three-tensor whose components with an odd number
-  of slots equal to $p$ are those of $nabla T \/ w^2$ given by @eq:odd-jets, and whose other components vanish.
+  Fix $a > 0$. Let $f, U, C, M, P$ be smooth functions of $(A, p, g) in STF^2(RR^m) times RR^m times RR$, with values in $RR$,
+  two-tensors, four-tensors, $RR^m$ and $RR^m$ respectively, having the symmetries found above: $f$ is invariant and
+  $U, C, M, P$ are equivariant under the orthogonal group, $U$ and $C$ are even in $p$,
+  $C_(l i j k) = -C_(i l j k)$, and $P(A, p, 0) = 0$. Put $Gamma_(l i j k) = delta_(l i) U_(j k) + C_(l i j k)$.
+  + The _interior polynomial_ is the function of $A in STF^2(RR^m)$, $p in RR^m$, $g in RR$, $X in STF^3(RR^m)$, $w in RR$ and
+    $ell in RR^m$ given by
+    $ cal(I)_m = & m U_(j k) A_(j k) + C_(l i j k)(delta_(l j) A_(i k) + delta_(l k) A_(i j)) - beta_m^2 f + (D_l Gamma_(l i j k) + (2a - 1) q_l Gamma_(l i j k)) X_(i j k) \
+      & quad "" + w (D_l M_l + (2a + 1) q_l M_l) + D_l P_l + 2a q_l P_l + f |ell|^2 - (D_l f + 2 a q_l f) ell_l , $
+    where $q_l = X_(l j k) A_(j k)$, the coefficients are evaluated at $(A, p, g)$, and $D_l$ is defined by @eq:D.
+  + The _boundary polynomial_ is the function on the set of _boundary shapes_
+    $ cal(S)_m = {(A, p) in STF^2(RR^m) times RR^m : |A| = 1, thin |p| = 1, thin A p = -kappa p "for some" kappa > 0} $
+    given by
+    $ cal(B)_m = kappa f + p_l Gamma_(l i j k) Theta_(i j k) + p_l M_l , $
+    where $kappa = -p dot A p$, the coefficients are evaluated at $(A, p, 0)$, and $Theta$ is defined by @eq:Theta.
 ] <def:polys>
 
-By construction one has the exact identities
-$ cal(I)_m = w^(-2a) (dv Z - beta_m^2 h^2 - |nabla h|^2) + f |ell - nabla log h|^2, \ N dot Z + H h^2 = w^(2a + 1) cal(B)_m . $ <eq:identities>
-For the plain power, $cal(I)_m$ minimized over $ell$ is @eq:plain-interior, and $cal(B)_m$ is @eq:plain-boundary.
+When the coefficients are polynomials, as they are in practice, so are $cal(I)_m$ and $cal(B)_m$; in general $cal(I)_m$ is a polynomial
+of degree two in $(X, w, ell)$ whose coefficients are smooth functions of $(A, p, g)$. The computation above proves
+the following.
+
+#lemma(name: [What the polynomials compute])[
+  Let $f, U, C, M, P$ be as in @def:polys with $f > 0$, and define $h$ and $Z$ on the link of a cone with an isolated
+  singularity by @eq:h-ansatz and @eq:ansatz. At every point of $Omega$ where $w > 0$, with $A, p, g, X, w$ given their
+  geometric values,
+  $ cal(I)_m = w^(-2a) (dv Z - |nabla h|^2 - beta_m^2 h^2) + f |ell - nabla log h|^2 quad "for every" ell in RR^m , $
+  and at every point of $partial Omega$, $N dot Z + H h^2 = w^(2a + 1) cal(B)_m (A, N)$.
+] <lem:identities>
+
+#proof[
+  Subtract $beta_m^2 f$ and @eq:grad-h from @eq:divZ, and apply @eq:legendre with $nu = D f + 2a q f$. The boundary identity is
+  @eq:bdry-flux.
+]
+
+For the plain power ($f = 1$, $U = c A$, $C = M = P = 0$), the minimum of $cal(I)_m$ over $ell$ is the right side of
+@eq:plain-interior, and $cal(B)_m$ is @eq:plain-boundary.
 
 == The certificate
 
-#question[What exactly must the coefficients satisfy?]
+#question[On which sets must the two inequalities hold?]
 
-By @eq:identities, it suffices that $cal(I)_m >= epsilon$ and $cal(B)_m >= 0$ for every value of the variables that a cone could
-produce. Since we cannot say more about these values than the table does, we ask for this on the whole
-table.
+Read as sets, the last column of @tab:variables says the following. At a point of $Omega$ where $w > 0$, the variables
+lie in the _interior variable space_
+$ cal(V)_m = cal(K)_m times STF^3(RR^m) times RR times RR^m , $
+whose points are the tuples $(A, p, g, X, w, ell)$ with $(A, p, g) in cal(K)_m$, $X in STF^3(RR^m)$, $w in RR$ and $ell in RR^m$.
+Indeed, $A$ has norm one by definition and is trace-free by @eq:link, $|p|^2 + g^2 <= 1$ by @lem:signs, $X in STF^3(RR^m)$ by
+@prop:interior, and $ell$ is arbitrary. At a point of $partial Omega$, the pair $(A, N)$ lies in the set $cal(S)_m$ of
+boundary shapes, with $kappa = H \/ w$, by @lem:signs. Apart from the identities @eq:generator, @eq:commutator, @eq:odd-jets and @prop:interior, which are already built
+into $cal(I)_m$ and $cal(B)_m$, these memberships are all that will be used about cones. We do not know which points of $cal(V)_m$ and $cal(S)_m$ actually occur, so we require the two inequalities on the
+whole sets. Some known information is deliberately discarded: that $g > 0$ and $chi > 0$ in $Omega$, that $w > 0$, and that
+$X$ and $w$ are tied to $A$. What remains is a compact base $cal(K)_m$ times whole vector spaces of fiber variables, which
+is the setting in which positivity can be certified by sums of squares (@sec:certificate).
+
+In the interior we ask for slightly more than a margin $epsilon$, namely $cal(I)_m >= epsilon (1 + |ell|^2)$. This forces $f >= epsilon$, since
+$cal(I)_m$ is quadratic in $ell$ with leading term $f |ell|^2$ (let $|ell| -> oo$), so that $h = w^a sqrt(f)$ is automatically defined.
 
 #definition(name: [Certificate on $RR^m$])[
-  Fix $a in (1\/2, 1)$. A _certificate on_ $RR^m$ consists of smooth (in practice polynomial) maps
-  $f, U, C, M, P$ on the base with the symmetries above and $f > 0$, and a constant $epsilon > 0$, such that
-  + $cal(I)_m >= epsilon (1 + |ell|^2)$ for all $(A, p, g) in cal(K)_m$, all $X in STF^3(RR^m)$, all $w in RR$ and $ell in RR^m$;
-  + $cal(B)_m >= 0$ for all unit trace-free $A$ and unit $p$ with $A p = -kappa p$, $kappa > 0$.
+  Fix $a in (1\/2, 1)$. A _certificate on_ $RR^m$, with exponent $a$, consists of a constant $epsilon > 0$ and functions
+  $f, U, C, M, P$ as in @def:polys (in practice polynomials) such that
+  + $cal(I)_m >= epsilon (1 + |ell|^2)$ at every point of $cal(V)_m$;
+  + $cal(B)_m >= 0$ at every point of $cal(S)_m$.
 ] <def:cert>
 
-The range of $a$ is explained later: $a > 1\/2$ makes $h$ have finite energy near zeros of $w$
-(@sec:integration), and $a < 1$ is used for the suspension (@sec:suspension). A certificate yields, wherever
-$w > 0$, $dv Z >= |nabla h|^2 + beta_m^2 h^2 + epsilon w^(2a)$ in $Omega$ (take $ell = nabla log h$) and $N dot Z + H h^2 >= 0$ on $partial Omega$,
-which is @eq:target with a margin. The definition no longer mentions any cone: it is a statement about
-polynomials on a compact set of tensors.
+The index $m$ is the dimension of the link: a certificate on $RR^m$ concerns links in $S^m$, that is, cones in $RR^(m+1)$.
+The definition no longer mentions any cone; it is a statement about explicit functions on explicit
+finite-dimensional sets. By @lem:identities with $ell = nabla log h$, a certificate gives, wherever $w > 0$,
+$ dv Z >= |nabla h|^2 + beta_m^2 h^2 + epsilon w^(2a) (1 + |nabla log h|^2) quad "in" Omega, wide N dot Z + H h^2 >= 0 quad "on" partial Omega, $
+which implies @eq:goal. The lower bound $a > 1\/2$ is what gives $h$ finite energy near the zeros of $w$
+(@sec:integration). The upper bound $a < 1$ is a convenience: the weighted Bochner estimate of @sec:integration is
+stated for $a <= 1$, and it is not needed for $a >= 1$ because $w^(2a-2)$ is then bounded, and the suspension of
+@sec:suspension needs only $a < 3\/2$. All the certificates below have $a = 29\/50$.
 
 #theorem(name: [Certificates])[
   With $a = 29\/50$, certificates exist on $RR^2$, on $RR^3$ and on $RR^5$.
 ] <thm:certs>
 
 The certificate on $RR^5$ is the main contribution of @OpenAI2026; those on $RR^2$ and $RR^3$ are much
-smaller and are described in @sec:low. The following table recapitulates the analogy with
+smaller and are described in @sec:low. No certificate on $RR^4$ is needed: links in $S^4$ are handled through
+links in $S^5$ by the suspension of @sec:suspension.
+
+= Finding and verifying a certificate <sec:certificate>
+
+This section explains why the existence of a certificate is a question that a computer can settle, how
+one searches for one, and what the certificate on $RR^5$ looks like. The rest of the argument uses only @def:cert
+and @thm:certs; the descriptions of the small certificates in @sec:low use the vocabulary introduced here.
+
+#question[Why should a finite computation suffice, and why is exact arithmetic the natural tool?]
+
+@def:cert asks for positivity at infinitely many points. A finite computation can nevertheless prove it, if
+the positivity is witnessed by an algebraic identity. For example, writing a polynomial as a sum of squares of
+polynomials shows at once that it is nonnegative everywhere, and an identity between polynomials is checked
+by comparing finitely many coefficients. Everything in @def:cert is algebraic: the base $cal(K)_m$ is compact and
+described by polynomial equations and inequalities, and the unknowns $f, U, C, M, P$ enter _linearly_, since
+$cal(I)_m$ is linear in them and their derivatives, and $cal(B)_m$ in their values. So, as in the Riccati example, the
+existence of a certificate is a convex feasibility problem, and one can hope to solve it together with the
+identities that witness the positivity. We first carry out the whole procedure on the Riccati example, where
+every step can be done by hand, and then describe what changes for @def:cert.
+
+== A toy certificate
+
+Consider @ex:wirtinger on the interval $[-1, 1]$ (that is, $L = 2$, centered so that the constraint is $x^2 <= 1$); the
+sharp constant is $(pi\/2)^2$. Look for a calibration $F = rho(x) y^2$ with the simplest nontrivial $rho$, a linear
+function $rho = -s x$ with an unknown slope $s$. Condition @eq:star becomes
+$ Q(x; y, eta) := eta^2 + 2 s x y eta + (s - mu) y^2 >= 0 $ <eq:toy>
+for all $x in [-1, 1]$ and all $(y, eta) in RR^2$. For each $x$, $Q$ is a quadratic form in $(y, eta)$; its coefficients are
+polynomials in $x$, and they depend linearly on the unknown $s$. This is the shape of the problem in @def:cert,
+where the coefficients are polynomials on the compact base $cal(K)_m$ and the quadratic variables are fiber
+variables.
+
+_Sums of squares and Gram matrices._ A sum of squares of polynomials is nonnegative, and visibly so. So we try
+to write $Q$ as a sum of squares of polynomials that are linear in $(y, eta)$, with coefficients polynomial in $x$. The
+simplest candidates are the linear combinations of the entries of
+$ v = (y, thin x y, thin eta) : $
+$y$ and $eta$ because $Q$ is quadratic in them, and $x y$ because $Q$ contains $x y eta$.
+For a symmetric $3 times 3$ matrix $G$, the expression $v^T G v$ is a polynomial. If $G$ is positive semidefinite, writing
+$G = sum_k lambda_k e_k e_k^T$ with $lambda_k >= 0$ and orthonormal eigenvectors $e_k$ gives $v^T G v = sum_k lambda_k (e_k dot v)^2$, a sum of squares;
+conversely, every sum of squares of linear combinations of the entries of $v$ has this form. A positive
+semidefinite $G$ with $v^T G v = Q$ is called a _Gram matrix_ for $Q$. The equation $v^T G v = Q$ is a system of linear
+equations on the entries of $G$, one for each monomial. For @eq:toy the six products of entries of $v$ are six
+different monomials, $y^2, x y^2, x^2 y^2, y eta, x y eta, eta^2$, so the equations determine $G$:
+$ G = mat(s - mu, 0, 0; 0, 0, s; 0, s, 1) . $
+Its middle diagonal entry is zero because $Q$ has no $x^2 y^2$ term, and a positive semidefinite matrix with a zero
+diagonal entry vanishes in that row and column. So for $s != 0$ there is no Gram matrix. In fact $Q$ is not a sum of
+squares of any polynomials: completing the square in $eta$ gives $Q = (eta + s x y)^2 + (s - mu - s^2 x^2) y^2$, which is negative for
+large $|x|$, because the term $s^2 x^2 y^2$ that the square needs is missing from $Q$.
+
+_Multipliers._ We have not yet used $|x| <= 1$. The polynomial $1 - x^2$ is nonnegative there, so we may add
+$b (1 - x^2) y^2$ with $b >= 0$, which supplies the missing $x^2 y^2$; we look for an identity
+$ Q = v^T G_0 v + b (1 - x^2) y^2, wide G_0 succ.eq 0, quad b >= 0 . $ <eq:toy-psatz>
+The right side is visibly nonnegative for $|x| <= 1$. An identity of this kind, which displays positivity on a set
+through the polynomials that define the set, is a _Positivstellensatz_ certificate @Putinar1993; in general the
+multiplier of $1 - x^2$ may be any sum of squares. For a polynomial that is _strictly_ positive on a compact set described by polynomial
+inequalities, Putinar's theorem guarantees, under a mild technical condition, that identities of this kind
+exist; this is a first reason to aim for strict inequalities. In @def:cert the function $chi = 1 - |p|^2 - g^2$ plays the role of $1 - x^2$
+on $cal(K)_m$, and $kappa$ plays it on $cal(S)_m$.
+
+_Searching for the unknowns at the same time._ Matching coefficients in @eq:toy-psatz gives
+$ G_0 = mat(s - mu - b, 0, 0; 0, b, s; 0, s, 1) . $
+The entries are linear in the unknowns $s$ and $b$, and the only nonlinear requirements, $G_0 succ.eq 0$ and $b >= 0$, are
+convex in $(s, b)$ jointly. So the calibration and the identity proving its positivity are found together by a
+single _semidefinite program_: a search for symmetric matrices that satisfy linear equations and are positive
+semidefinite, a convex problem for which efficient numerical solvers exist @Parrilo2003. In larger examples the
+equations do not determine the Gram matrix, because different products of entries of $v$ give the same monomial
+(with $v = (y, x y, x^2 y)$, both $(x y)(x y)$ and $y (x^2 y)$ give $x^2 y^2$), and the solver searches the remaining freedom as
+well. Here everything can be done by hand: $G_0 succ.eq 0$ means $b >= s^2$ and $s - mu - b >= 0$, so an identity
+@eq:toy-psatz exists if and only if $mu <= s - s^2$ for some $s$, that is, if and only if $mu <= 1\/4$. The quadratic term of
+the Riccati inequality $rho' + rho^2 + mu <= 0$ is hidden in the convex constraint $b >= s^2$. For $mu = 1\/5$, the choice
+$s = 1\/2$, $b = 1\/4$ gives
+$ Q = (eta + x y \/ 2)^2 + 1/20 y^2 + 1/4 (1 - x^2) y^2 . $ <eq:toy-cert>
+Every term is nonnegative for $|x| <= 1$, and $y^2 \/ 20$ is the margin. Integrating as in @ex:wirtinger proves
+$integral_(-1)^1 y'^2 >= (1\/5) integral_(-1)^1 y^2$ whenever $y(plus.minus 1) = 0$.
+
+_Rounding and exact verification._ In the toy problem the exact solution could be read off. In a realistic
+problem a solver returns floating-point numbers that satisfy the matching equations only approximately, and a
+floating-point computation is not a proof. Two devices turn the numerical output into a proof. First, one
+rounds the squares themselves, that is, a factorization of the Gram matrix, rather than the matrix: rounding a
+singular positive semidefinite matrix such as $G_0$ can destroy positivity (with $b = 0.2499$ in place of $1\/4$, the
+lower right $2 times 2$ block of $G_0$ has negative determinant), whereas a rounded sum of squares is still a sum of
+squares. Second, a little of the positivity is set aside in advance, as _reserved terms_, to pay for the rounding
+errors. In the toy problem, reserve $(y^2 + eta^2) \/ 50$ and ask the solver for an identity @eq:toy-psatz for
+$Q - (y^2 + eta^2)\/50$, with $mu = 1\/5$ and $s = 1\/2$ as before. It returns, approximately, $b approx 0.26$ and the square $(49\/50)(eta + 0.51 thin x y)^2$. Rounding these to
+$b = 13\/50$ and $(49\/50)(eta + x y \/ 2)^2$, and computing the difference exactly, gives the identity
+$ Q = underbrace(1/50 (y^2 + eta^2), "reserved") + underbrace(49/50 (eta + x y \/ 2)^2 + 13/50 (1 - x^2) y^2, >= 0 "for" |x| <= 1) + underbrace(1/50 x y eta + 1/50 y^2 + 3/200 x^2 y^2, "remainder") . $
+Only the cross term of the remainder has no sign, and its coefficient is small. It is bounded crudely, using an
+elementary inequality on the base, $|x| <= 1$, and Young's inequality: $abs(x y eta) \/ 50 <= (y^2 + eta^2) \/ 100$. The reserved terms
+absorb it, and $Q >= (y^2 + eta^2) \/ 100 >= 0$. Every number is rational and every step is exact. Without a margin there
+would be nothing to reserve. This is the second reason why the interior inequality of @def:cert carries the
+margin $epsilon$, and why in practice the boundary inequality is also proved with a positive lower bound (@sec:low and
+@sec:r5), although $cal(B)_m >= 0$ is all that the geometry needs.
+
+The constant $1\/5$ is far below $(pi\/2)^2$ because the ansatz is poor. No linear $rho$ gives more than $1\/4$. The cubic
+$rho = -(3\/4)(x + x^3)$ gives $3\/4$, since then $rho' + rho^2 + 3\/4 = -(9\/16) x^2 (1 - x^2)(3 + x^2) <= 0$ on $[-1, 1]$. As the degree
+grows the attainable constants increase to $(pi\/2)^2$, but never beyond it, because of the obstruction in
+@ex:wirtinger. The plain powers of @sec:toys and the richer ansatz of @sec:flux follow the same pattern, with
+$beta_m^2$, which grows with the link dimension, in place of $mu$.
+
+== The same steps for the certificate
+
+For @def:cert each step of the toy problem has a direct counterpart, at a much larger scale.
+
+_The quadratic form._ Gram matrices represent quadratic forms such as $Q$; the interior polynomial is not yet
+one: expanded into monomials, $cal(I)_m$ has terms of degree zero, one and two in the fiber
+variables $(w, ell, X)$. Introducing an auxiliary variable $z$ and multiplying each monomial by the power of $z$ that
+brings its fiber degree to two turns $cal(I)_m$ into a quadratic form in $(z, w, ell, X)$, with coefficients polynomial on
+the base, which equals $cal(I)_m$ at $z = 1$. In the toy, $Q(x; y, eta) = y^2 Q(x; 1, eta \/ y)$ is the homogenization of $Q(x; 1, dot)$, with $y$ in
+the role of $z$. (There $y$ plays two roles: it is the size scaled out of the base, as $w$ is, and the homogenizing
+variable, as $z$ is. In the certificate the two roles separate, because $w$ reappears in the fiber through
+$nabla p = w A - g Id$.) By
+scaling (and continuity at $z = 0$), condition (1) of @def:cert is equivalent to this form being at least $epsilon (z^2 + |ell|^2)$
+for all $(z, w, ell, X)$ and every base point in $cal(K)_m$.
+
+_The unknowns_ $f, U, C, M, P$ are sought as linear combinations, with unknown coefficients, of a finite list of
+equivariant polynomials: contractions of $A$, $p$, $g$ and the identity, such as $p times.o p$, $A$, $A^2$ and $(p dot A p) A$. This is
+the analogue of $rho = -s x$.
+
+_The squares_ are squared norms of tensors that are linear in the fiber $(z, w, ell, X)$, with coefficients
+polynomial on the base; this is the analogue of $(eta + x y \/ 2)^2$. The vector $v$ now lists fiber variables multiplied
+by monomials in the base, such as $z$, $w$, $ell_i$, $X_(i j k)$, $p_i ell_j$ and $A_(i j) ell_k$, organized into tensors. Projecting such
+a tensor onto one symmetry type (antisymmetric, symmetric trace-free, or a mixed type) before squaring keeps
+the square nonnegative, since the projections are positive semidefinite. Organizing the squares by tensor rank
+and symmetry type in this way replaces one huge Gram matrix by many small ones, the _Gram blocks_, which keeps
+the search tractable.
+
+_The multipliers_ are $chi$ on $cal(K)_m$ and $kappa$ on $cal(S)_m$. Equalities that hold on these sets, such as $|A|^2 = 1$, can be
+used freely, by adding arbitrary polynomial multiples of $|A|^2 - 1$; the toy problem had no such equality.
+
+_The search_ is a single semidefinite program, since the unknown coefficients and the Gram matrices enter
+linearly. The exponent $a$ is fixed beforehand (otherwise the terms $(2a - 1) q_l Gamma_(l i j k)$ and $2a q_l f$ would make
+the problem bilinear), while $epsilon$ may be fixed or maximized. This is how certificates of this kind are found
+numerically.
+
+_The verification_ rounds the output to rationals and writes an _exact_ identity: the quadratic form equals a sum
+of Gram blocks, plus reserved positive multiples of $z^2, w^2, |ell|^2, |X|^2$, plus a remainder with small rational
+coefficients. @def:cert only requires a margin in $z^2$ and $|ell|^2$; the reserved multiples of $w^2$ and $|X|^2$ are there to
+absorb remainder terms that involve $w$ and $X$. The remainder is bounded term by term using elementary
+inequalities valid on the base, which play the role of $|x| <= 1$, and cross terms such as $|w| |X|$ are split
+between the reserved terms by weighted Young inequalities.
+
+In this sense a certificate, presented together with rational identities proving conditions (1) and (2) of
+@def:cert, is a finite object. Checking it means expanding both sides of each identity
+and comparing finitely many rational coefficients, and checking finitely many elementary inequalities for the
+remainders. All arithmetic is with integers and rationals. @tab:dictionary summarizes the analogy with
 @ex:wirtinger.
 
 #figure(
@@ -749,54 +1004,24 @@ smaller and are described in @sec:low. The following table recapitulates the ana
       table.hline(stroke: 0.8pt),
       table.header([*Riccati toy model*], [*Bernoulli cones*]),
       table.hline(stroke: 0.5pt),
-      [base $(x, y)$], [normalized two-jet $(A, p, g)$],
-      [fiber $eta = y'$, free], [$X = nabla T\/w$ and $w$ (free), auxiliary $ell$],
+      [base $x$, after scaling out the size $y$], [normalized two-jet $(A, p, g) in cal(K)_m$, after scaling out $w$],
+      [fiber $eta = y'$, free], [$X = nabla T\/w$ and $w$, free; auxiliary $ell$],
       [unknown $F = rho(x) y^2$], [unknown coefficients $f, U, C, M, P$],
-      [derivative $F_x + F_y eta$], [chain rule with @eq:generator],
-      [@eq:star for every $eta$], [$cal(I)_m >= epsilon(1 + |ell|^2)$ for every $(w, ell, X)$],
-      [completing the square in $eta$], [completing the square in $ell$],
-      [boundary term $F(L, 0) - F(0, 0)$], [$cal(B)_m >= 0$ on boundary shapes],
-      [threshold $omega = pi \/ L$], [link dimension five versus six],
+      [derivative $F_x + F_y eta$], [$D_l$, by the chain rule and @eq:generator],
+      [@eq:star for every $eta$], [$cal(I)_m >= epsilon(1 + |ell|^2)$ on $cal(V)_m$],
+      [completing the square in $eta$], [completing the square in $ell$, in reverse],
+      [boundary values $F(x, 0) = 0$], [$cal(B)_m >= 0$ on $cal(S)_m$],
+      [multiplier $1 - x^2$ on $[-1, 1]$], [multipliers $chi$ on $cal(K)_m$ and $kappa$ on $cal(S)_m$],
+      [margin $y^2 \/ 20$], [margin $epsilon (z^2 + |ell|^2)$],
+      [threshold $mu = (pi \/ L)^2$], [link dimension five versus six],
       [obstruction $sin(pi x\/L)$], [the De Silva--Jerison cone in $RR^7$],
       table.hline(stroke: 0.8pt),
     )
   },
   caption: [A dictionary between the toy calibration and the Bernoulli certificate.],
-) <fig:dictionary>
+) <tab:dictionary>
 
-= Finding and verifying a certificate <sec:certificate>
-
-This section explains why the existence of a certificate is a question that a computer can settle, how
-one searches for one, and what the certificate on $RR^5$ looks like. It can be skipped on a first reading:
-the rest of the argument uses only @def:cert.
-
-#question[Why should a finite computation suffice, and why is exact arithmetic the natural tool?]
-
-Everything in @def:cert is algebraic. The base $cal(K)_m$ is compact, and the unknowns $f, U, C, M, P$ enter
-_linearly_: $cal(I)_m$ is linear in them and their derivatives, and $cal(B)_m$ in their values. One more step puts the
-interior condition in a standard form. $cal(I)_m$ has terms of degree zero, one and two in the fiber variables
-$(w, ell, X)$. Introducing an auxiliary variable $z$ and multiplying each term by the power of $z$ that brings its
-degree to two turns $cal(I)_m$ into a quadratic form in $(w, z, ell, X)$ whose coefficients are polynomials on the
-base, and by scaling, condition (1) is equivalent to this form being at least $epsilon(z^2 + |ell|^2)$. So, as in the
-Riccati example, the existence of a certificate is a convex feasibility problem: find coefficients such
-that a family of quadratic forms, parametrized by a compact semialgebraic set, is uniformly positive in the
-relevant directions. Two consequences shape the proof.
-
-First, the problem can be attacked by semidefinite programming. Choose a finite basis of equivariant
-polynomial coefficients (contractions of $A$, $p$, $g$ and the identity), and look for nonnegativity proofs in
-the form of sums of squares: Gram matrices that exhibit the quadratic form, up to a controlled remainder, as a
-sum of squares of polynomials, possibly multiplied by the nonnegative function $chi$ that encodes the gradient
-bound @Parrilo2003. The unknown coefficients and the Gram matrices enter linearly, so both can be searched for
-at once. This is how certificates of this kind are found numerically.
-
-Second, a numerical solution is not a proof, but a strict one is robust. Because the desired inequalities
-have a positive margin, one can round the numerical output to rational numbers, write the inequality as an
-_exact_ identity: the quadratic form equals a sum of manifestly nonnegative Gram terms, plus reserved
-positive multiples of $w^2, z^2, |ell|^2, |X|^2$, minus a remainder with small rational coefficients. The
-remainder is then bounded crudely, term by term, using only elementary inequalities valid on the compact
-base. All the arithmetic is with integers and rationals, and the result is a finite list of checks.
-
-== The certificate on $RR^5$
+== The certificate on $RR^5$ <sec:r5>
 
 Having seen why a certificate is a finite object, one may ask what the one on $RR^5$ actually consists of. We
 describe its structure without its numbers; each ingredient corresponds to one of the steps just outlined.
@@ -811,20 +1036,14 @@ symmetry type, and possibly weighted by $chi$. After subtracting these blocks an
 the remainder is a sum of scalar contractions of degree two in the fiber. Each is bounded by elementary
 estimates on the base, such as $norm(A)_"op"^2 <= 4\/5$, $|tr A^3| <= 3\/sqrt(20)$, and the improved Kato bound
 $|q|^2 <= (5\/7)|X|^2$, and a weighted Young inequality shows that the reserved terms absorb the total with
-room to spare. (The bound on $tr A^3$ has a one-line proof: with $c_* = sqrt(4\/5)$ bounding the eigenvalues
-$alpha_i$, one has $sum_i (alpha_i - c_*) (alpha_i + 1\/(5 c_*))^2 <= 0$, which expands to $tr A^3 <= c_* - 1\/(5 c_*) = 3\/sqrt(20)$.)
+room to spare. (The bound on $tr A^3$ has a one-line proof: with $r = sqrt(4\/5)$ bounding the eigenvalues
+$alpha_i$, one has $sum_i (alpha_i - r) (alpha_i + 1\/(5 r))^2 <= 0$, which expands to $tr A^3 <= r - 1\/(5 r) = 3\/sqrt(20)$; replacing $A$ by $-A$ gives the lower bound.)
 
 _The boundary._ By equivariance one may take $p$ to be the last basis vector and $A$ diagonal, with
 tangential eigenvalues $x_1, dots, x_4$. Then $cal(B)_5$ becomes a symmetric polynomial in $x_1, dots, x_4$ on the set
-$sum x_i^2 + (sum x_i)^2 = 1$, $sum x_i = kappa > 0$. It is written as a sum of squares, one block weighted by
-$kappa$, plus a positive constant, minus a remainder whose finitely many coefficients are summed in absolute
-value. This gives $cal(B)_5$ bounded below by an explicit positive rational.
-
-#remark(name: [What the certificate proves])[
-  The certificate is stronger than what the geometry needs: $w$ is treated as a free real variable rather
-  than $|T|$, $X$ as an arbitrary trace-free tensor unrelated to the base, and only $chi >= 0$ is used of the
-  strict gradient bound. This is what makes it a finite statement.
-]
+$sum x_i^2 + (sum x_i)^2 = 1$, $sum x_i = kappa > 0$. It is written as two blocks of squares, one of them weighted by
+$kappa = sum x_i$, plus the constant $1\/4$, minus a remainder with eleven coefficients; since $|x_i| <= 1$ on this set, the
+remainder is at most the sum of their absolute values. This gives $cal(B)_5$ bounded below by an explicit positive rational.
 
 = From pointwise to global: Hessian zeros <sec:integration>
 
@@ -835,7 +1054,7 @@ the energy. The argument multiplies by cutoffs and shows that the errors vanish 
 
 == The weighted Bochner estimate
 
-#question[Why must the exponent $a$ be larger than $1/2$?]
+#question[Why is the exponent $a$ taken larger than $1/2$?]
 
 Near a zero of $w$ the test function $h approx w^a$ has $|nabla h|^2 approx a^2 w^(2a-2) |nabla w|^2 <= a^2
 w^(2a - 2) |nabla T|^2$. So $h$ has finite energy, and the cutoff errors are integrable, if $w^(2a-2)|nabla T|^2$ is
@@ -867,9 +1086,9 @@ $N dot (xi_j^2 Z) + H (xi_j h)^2 = xi_j^2(N dot Z + H h^2) >= 0$. After expandin
 terms $dv Z - |nabla h|^2 - beta_m^2 h^2$ appear multiplied by $xi_j^2$, and the interior inequality gives
 $ epsilon integral_Omega xi_j^2 w^(2a) <= integral_Omega (h^2 |nabla xi_j|^2 + 2 xi_j h nabla h dot nabla xi_j - 2 xi_j Z dot nabla xi_j). $ <eq:errors>
 
-Since $|nabla w| <= |nabla T|$, one has $|nabla xi_j| <= C |nabla T|\/w$ on the transition region, and the bounds $|h| <= C w^a$,
-$|nabla h| + |Z| w^(-a) <= C w^a (1 + w + |nabla T|\/w)$, which follow from the compactness of the base, show that
-every error is dominated by $C w^(2a)(1 + |nabla T|\/w)^2$, integrable by @lem:bochner. Each error vanishes
+Since $|nabla w| <= |nabla T|$, one has $|nabla xi_j| lt.tilde |nabla T|\/w$ on the transition region, and the bounds $|h| lt.tilde w^a$ and
+$|nabla h| + |Z| w^(-a) lt.tilde w^a (1 + w + |nabla T|\/w)$, which follow from the compactness of the base, show that
+every error is dominated by a constant times $w^(2a)(1 + |nabla T|\/w)^2$, integrable by @lem:bochner. Each error vanishes
 pointwise for large $j$, so the right side of @eq:errors tends to zero by dominated convergence, while the
 left side tends to $epsilon integral_Omega w^(2a) > 0$ because $T equiv.not 0$. This is a contradiction.
 
@@ -877,8 +1096,6 @@ left side tends to $epsilon integral_Omega w^(2a) > 0$ because $T equiv.not 0$. 
   Let $n >= 3$. If a certificate on $RR^(n-1)$ exists, there is no nonflat minimizing cone with an
   isolated singularity in $RR^n$.
 ] <thm:exclusion>
-
-This step uses only $a > 1\/2$; the upper bound $a < 1$ enters in @sec:suspension.
 
 = Low dimensions <sec:low>
 
@@ -896,8 +1113,8 @@ _Dimension two._ The link lies in $S^1$, so $T$ is a trace-free $1 times 1$ matr
 isolated singularity in $RR^2$ would have $nabla^2 u equiv 0$ on $D$, which @def:cone excludes.
 
 _Dimension three._ The certificate on $RR^2$ is the plain power of @ex:m2: $f = 1$, $U = (2\/5) A$, $C = M = P =
-0$, with $a = 29\/50$. Its verification is a completed square. Since $|X|^2 = 2 |q|^2$ for trace-free tensors on
-$RR^2$,
+0$, with $a = 29\/50$. Its verification is a completed square. Since $|X|^2 = 2 |q|^2$ for $X in STF^3(RR^2)$ and a unit
+$A in STF^2(RR^2)$,
 $ cal(I)_2 - 1/10 (1 + |ell|^2) = 9/20 + 9/10 |ell - 29/45 q|^2 + 203/2250 |q|^2 >= 0, $
 and $cal(B)_2 = kappa\/5 = sqrt(2)\/10$. With @thm:exclusion this excludes nonflat cones in $RR^3$, recovering the
 theorem of Caffarelli, Jerison and Kenig @CaffarelliJerisonKenig2004.
@@ -919,7 +1136,7 @@ excludes nonflat cones in $RR^4$, recovering in this setting the theorem of Jeri
 = Dimension five: the suspension <sec:suspension>
 
 @thm:exclusion with the certificate on $RR^5$ excludes cones in $RR^6$. For cones in $RR^5$ one would need a
-certificate on $RR^4$, which has not been constructed. This section explains the device that avoids it: a
+certificate on $RR^4$. This section explains the device that avoids it: a
 cone in $RR^5$ is turned into a cone in $RR^6$, at the price of two singular points on the link, which must
 then be removed in the integration.
 
@@ -930,7 +1147,7 @@ then be removed in the integration.
 ] <lem:products2>
 
 #proof(title: [Idea])[
-  Slice a competitor on a ball of $RR^n$ by the hyperplanes ${x_n = "const"}$; almost every slice is an
+  Slice a competitor $V$ on a ball of $RR^n$ by the hyperplanes ${x_n = "const"}$; almost every slice is an
   admissible competitor for $u_1$, and the term $|partial_(x_n) V|^2$ only adds energy.
 ]
 
@@ -952,7 +1169,7 @@ Use the product cutoff $xi_j = theta.alt(j w_o (y)) theta.alt(j sin t)$, which v
 tips. On the suspension, $tilde(w) = w_o \/ sin t$, $|nabla xi_j| lt.tilde (1 + |nabla T_o|\/w_o) \/ sin t$, and the volume
 element is $sin^4 t dif t dif V_o$. Each error in @eq:errors is therefore bounded by a constant times
 $ (sin t)^(4 - 2 - 2a) thin w_o^(2a) (1 + |nabla T_o|\/w_o)^2, $
-and the exponent $2 - 2a$ is positive because $a < 1$. The tips have codimension five in the link, and the
+which is integrable in $t$ because $2 - 2a > -1$. The tips have codimension five in the link, and the
 weight $tilde(w)^(2a) tilde (sin t)^(-2a)$ is far too mild to see them. The weighted Bochner estimate on $Omega_o$ makes
 the $y$-integral finite, the same dominated convergence argument applies, and the left side of @eq:errors
 converges to $epsilon integral_0^pi (sin t)^(4 - 2a) dif t thin integral_(Omega_o) w_o^(2a) > 0$.

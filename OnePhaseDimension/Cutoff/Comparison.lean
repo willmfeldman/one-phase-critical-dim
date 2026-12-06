@@ -6,6 +6,7 @@ Authors: William M. Feldman
 module
 
 public import OnePhaseDimension.Cutoff.Cutoffs
+public import OnePhaseDimension.Stability.SpectralBound
 
 /-!
 # The integrated comparison for a fixed cut-off
@@ -24,6 +25,13 @@ constant `β² = ((n - 2)/2)²` of `S^{n-1}`. Combined with the interior compari
 with the fields of `u` on the right. The boundary sign `⟪Z, N⟫ + H h² ≥ 0` and the gradient bound
 `|∇u|² ≤ 1` are hypotheses (`Gen.BoundarySign`); they hold on original cones and on suspensions.
 The five-dimensional statements (`n = 6`, `β² = 4`, `ε = ε*`) are the instances at `n = 6`.
+
+**At a general level `κ`.** The argument uses the Hardy constant only through the spherical
+comparison and the interior comparison. For certificate data at level `κ`
+(`Gen.LevelCertificateHolds`) on a cone whose link satisfies the spectral lower bound
+`SpectralLowerBound C κ`, the same steps give the integrated comparison
+(`Gen.IsCutoffData.integrated_comparison_at`) with `|∇v|² + κ v²` as energy density. The case
+`κ = β²`, `n ≥ 3`, uses `spectralLowerBound_hardy`.
 
 ## Differences from the source
 
@@ -127,12 +135,6 @@ namespace Gen
 
 variable {n : ℕ}
 
-/-- The Hardy constant of `S^{n-1}` is `((n - 2)/2)²`. -/
-theorem hardyConst_sub_one (hn : 1 ≤ n) : hardyConst (n - 1) = (((n : ℝ) - 2) / 2) ^ 2 := by
-  rw [hardyConst, Nat.cast_sub hn]
-  push_cast
-  ring
-
 /-! ### The tests and the cut-off data -/
 
 /-- The angular test `v = ξ h`, with `h` built from `F`. -/
@@ -182,24 +184,28 @@ variable {c : Coeffs (n - 1)} {ε δ : ℝ} {C : OnePhaseDimension.ConeData n} {
 def goodSet (c : Coeffs (n - 1)) (F ξ : E n → ℝ) : Set (E n) :=
   {y | y ≠ 0 ∧ 0 < fluxW F y ∧ 0 < fluxF c F y ∧ ∀ᶠ z in 𝓝 y, ContDiffAt ℝ ∞ ξ z}
 
-theorem isOpen_goodSet (hc : CertificateHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) :
+section
+
+theorem isOpen_goodSet_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) :
     IsOpen (goodSet c F ξ) := by
   refine isOpen_iff_mem_nhds.2 fun y hy ↦ ?_
   obtain ⟨hy0, hw, hf, hξ⟩ := hy
   have hcw := continuousAt_fluxW hy0 hF.contDiffAt
-  have hcf := (contDiffAt_fluxF hc hy0 hF.contDiffAt hw).continuousAt
+  have hcf := (contDiffAt_fluxF_of_base hc hy0 hF.contDiffAt hw).continuousAt
   filter_upwards [isOpen_ne.mem_nhds hy0, hcw.eventually (lt_mem_nhds hw),
     hcf.eventually (lt_mem_nhds hf), hξ.eventually_nhds] with z hz0 hzw hzf hzξ
   exact ⟨hz0, hzw, hzf, hzξ⟩
 
-theorem contDiffAt_testV (hc : CertificateHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) {y : E n}
+theorem contDiffAt_testV_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F)
+    {y : E n}
     (hy : y ∈ goodSet c F ξ) : ContDiffAt ℝ ∞ (cutoffTestV c F ξ) y :=
   hy.2.2.2.self_of_nhds.mul
-    (contDiffAt_fluxH hc hy.1 hF.contDiffAt hy.2.1 hy.2.2.1.ne')
+    (contDiffAt_fluxH_of_base hc hy.1 hF.contDiffAt hy.2.1 hy.2.2.1.ne')
 
-theorem contDiffAt_testZ (hc : CertificateHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) {y : E n}
+theorem contDiffAt_testZ_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F)
+    {y : E n}
     (hy : y ∈ goodSet c F ξ) : ContDiffAt ℝ ∞ (cutoffTestZ c F ξ) y :=
-  (hy.2.2.2.self_of_nhds.pow 2).smul (contDiffAt_fluxZ hc hy.1 hF.contDiffAt hy.2.1)
+  (hy.2.2.2.self_of_nhds.pow 2).smul (contDiffAt_fluxZ_of_base hc hy.1 hF.contDiffAt hy.2.1)
 
 variable (hξ : IsCutoffData C W F K ξ)
 include hξ
@@ -213,9 +219,10 @@ theorem ne_zero {x : E n} (hx : x ∈ K) : x ≠ 0 := by
 theorem radialProj_eq {x : E n} (hx : x ∈ K) : radialProj x = x :=
   radialProj_of_norm_eq_one (hξ.norm_eq_one hx)
 
-theorem subset_goodSet (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+theorem subset_goodSet_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) : K ⊆ goodSet c F ξ := fun x hx ↦
-  ⟨hξ.ne_zero hx, hξ.fluxW_pos x hx, hε.trans_le (ConeData.IsCollar.fluxF_ge hcol hc hs
+  ⟨hξ.ne_zero hx, hξ.fluxW_pos x hx, hε.trans_le (ConeData.IsCollar.fluxF_ge_of_base hcol hc hs
     (hξ.subset_W hx) (hξ.subset_closure hx) (hξ.norm_eq_one hx) (hξ.fluxW_pos x hx)),
     hξ.smooth x hx⟩
 
@@ -237,13 +244,14 @@ theorem testZ_eventuallyEq_zero {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1
   filter_upwards [hξ.eventually_off (c := c) hx hxK] with y hy using hy.2.2.2
 
 /-- The tests form an admissible angular test. -/
-theorem isSphericalTest (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+theorem isSphericalTest_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) :
     IsSphericalTest C (cutoffTestV c F ξ) (cutoffTestZ c F ξ) K (goodSet c F ξ) where
-  isOpen := isOpen_goodSet hc hcol.contDiff
-  contDiffOn_v := fun y hy ↦ (contDiffAt_testV hc hcol.contDiff hy).contDiffWithinAt
+  isOpen := isOpen_goodSet_of_base hc hcol.contDiff
+  contDiffOn_v := fun y hy ↦ (contDiffAt_testV_of_base hc hcol.contDiff hy).contDiffWithinAt
   contDiffOn_Z := fun y hy ↦
-    ((contDiffAt_testZ hc hcol.contDiff hy).of_le (by simp)).contDiffWithinAt
+    ((contDiffAt_testZ_of_base hc hcol.contDiff hy).of_le (by simp)).contDiffWithinAt
   homog_v := fun r hr x _ ↦ by
     simp only [cutoffTestV, hξ.homog r hr x, isZeroHomogeneous_fluxH c F r hr x]
   homog_Z := fun r hr x _ ↦ by
@@ -252,7 +260,7 @@ theorem isSphericalTest (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (
     simp only [cutoffTestZ, inner_smul_right, isTangentialField_fluxZ c F x, mul_zero]
   isCompact := hξ.isCompact
   subset_sphere := hξ.subset_sphere
-  subset_open := hξ.subset_goodSet hc hε hcol hs
+  subset_open := hξ.subset_goodSet_of_base hc hε hcol hs
   disjoint_sing := hξ.disjoint_sing hcol
   eq_zero := fun x hx hxK ↦ by
     have h := (hξ.eventually_off (c := c) hx hxK).self_of_nhds
@@ -283,34 +291,85 @@ theorem sphericalBoundaryCondition (hcol : C.IsCollar W F) (hsign : BoundarySign
 
 /-! ### Continuity and integrability of the integrands -/
 
-theorem continuousAt_divergence_testZ (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε)
+theorem continuousAt_divergence_testZ_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε)
     (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1) :
     ContinuousAt (divergence (cutoffTestZ c F ξ)) x := by
   by_cases hxK : x ∈ K
-  · exact continuousAt_divergence ((contDiffAt_testZ hc hcol.contDiff
-      (hξ.subset_goodSet hc hε hcol hs hxK)).of_le (by simp))
+  · exact continuousAt_divergence ((contDiffAt_testZ_of_base hc hcol.contDiff
+      (hξ.subset_goodSet_of_base hc hε hcol hs hxK)).of_le (by simp))
   · refine continuousAt_of_eventuallyEq_zero ?_
     filter_upwards [(hξ.testZ_eventuallyEq_zero (c := c) hx hxK).eventuallyEq_nhds] with y hy
     rw [divergence_congr hy]
     simp [divergence]
 
+end
+
+section
+
+theorem isOpen_goodSet (hc : CertificateHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) :
+    IsOpen (goodSet c F ξ) :=
+  isOpen_goodSet_of_base hc.toBase hF
+
+theorem contDiffAt_testV (hc : CertificateHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) {y : E n}
+    (hy : y ∈ goodSet c F ξ) : ContDiffAt ℝ ∞ (cutoffTestV c F ξ) y :=
+  contDiffAt_testV_of_base hc.toBase hF hy
+
+theorem contDiffAt_testZ (hc : CertificateHolds (n - 1) ε δ c) (hF : ContDiff ℝ ∞ F) {y : E n}
+    (hy : y ∈ goodSet c F ξ) : ContDiffAt ℝ ∞ (cutoffTestZ c F ξ) y :=
+  contDiffAt_testZ_of_base hc.toBase hF hy
+
+variable (hξ : IsCutoffData C W F K ξ)
+include hξ
+
+theorem subset_goodSet (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) : K ⊆ goodSet c F ξ :=
+  subset_goodSet_of_base hξ hc.toBase hε hcol hs
+
+/-- The tests form an admissible angular test. -/
+theorem isSphericalTest (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) :
+    IsSphericalTest C (cutoffTestV c F ξ) (cutoffTestZ c F ξ) K (goodSet c F ξ) :=
+  isSphericalTest_of_base hξ hc.toBase hε hcol hs
+
+theorem continuousAt_divergence_testZ (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1) :
+    ContinuousAt (divergence (cutoffTestZ c F ξ)) x :=
+  continuousAt_divergence_testZ_of_base hξ hc.toBase hε hcol hs hx
+
+end
+
+variable (hξ : IsCutoffData C W F K ξ)
+include hξ
+
 /-- The integrand `|∇v|² + β² v²`, with the Hardy constant `β²` of `S^{n-1}`. -/
 def energyDensity (c : Coeffs (n - 1)) (F ξ : E n → ℝ) (x : E n) : ℝ :=
   ‖∇ (cutoffTestV c F ξ) x‖ ^ 2 + hardyConst (n - 1) * cutoffTestV c F ξ x ^ 2
 
-theorem continuousAt_energyDensity (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε)
-    (hcol : C.IsCollar W F)
+/-- The integrand `|∇v|² + κ v²` at level `κ`. -/
+def energyDensityAt (c : Coeffs (n - 1)) (κ : ℝ) (F ξ : E n → ℝ) (x : E n) : ℝ :=
+  ‖∇ (cutoffTestV c F ξ) x‖ ^ 2 + κ * cutoffTestV c F ξ x ^ 2
+
+omit hξ in
+/-- The integrand with the Hardy constant is the integrand at the Hardy level. -/
+theorem energyDensity_eq_energyDensityAt (c : Coeffs (n - 1)) (F ξ : E n → ℝ) :
+    energyDensity c F ξ = energyDensityAt c (hardyConst (n - 1)) F ξ :=
+  rfl
+
+theorem continuousAt_energyDensityAt {κ : ℝ} (hc : CertificateBaseHolds (n - 1) ε δ c)
+    (hε : 0 < ε) (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1) :
-    ContinuousAt (energyDensity c F ξ) x := by
+    ContinuousAt (energyDensityAt c κ F ξ) x := by
   by_cases hxK : x ∈ K
-  · have hv := contDiffAt_testV hc hcol.contDiff (hξ.subset_goodSet hc hε hcol hs hxK)
+  · have hv :=
+      contDiffAt_testV_of_base hc hcol.contDiff (hξ.subset_goodSet_of_base hc hε hcol hs hxK)
     exact ((continuousAt_gradient_of_contDiffAt (hv.of_le (by simp))).norm.pow 2).add
       (continuousAt_const.mul (hv.continuousAt.pow 2))
   · refine continuousAt_of_eventuallyEq_zero ?_
     filter_upwards [eventually_eq_zero_and_gradient
       (hξ.testV_eventuallyEq_zero (c := c) hx hxK)] with y hy
-    simp [energyDensity, hy.1, hy.2]
+    simp [energyDensityAt, hy.1, hy.2]
 
 theorem continuousAt_mass {x : E n} (hF : ContDiff ℝ ∞ F) (hx : x ∈ closure C.D ∩ sphere 0 1) :
     ContinuousAt (cutoffMass F ξ) x := by
@@ -322,15 +381,15 @@ theorem continuousAt_mass {x : E n} (hF : ContDiff ℝ ∞ F) (hx : x ∈ closur
     filter_upwards [hξ.eventually_zero x hx hxK] with y hy
     simp [cutoffMass, hy]
 
-theorem continuousAt_error (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε)
+theorem continuousAt_error_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε)
     (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1) :
     ContinuousAt (cutoffError c F ξ) x := by
   by_cases hxK : x ∈ K
-  · have hg := hξ.subset_goodSet hc hε hcol hs hxK
+  · have hg := hξ.subset_goodSet_of_base hc hε hcol hs hxK
     have hξs := (hξ.smooth x hxK).self_of_nhds
-    have hh := contDiffAt_fluxH hc hg.1 hcol.contDiff.contDiffAt hg.2.1 hg.2.2.1.ne'
-    have hZ := contDiffAt_fluxZ hc hg.1 hcol.contDiff.contDiffAt hg.2.1
+    have hh := contDiffAt_fluxH_of_base hc hg.1 hcol.contDiff.contDiffAt hg.2.1 hg.2.2.1.ne'
+    have hZ := contDiffAt_fluxZ_of_base hc hg.1 hcol.contDiff.contDiffAt hg.2.1
     have hgξ := continuousAt_gradient_of_contDiffAt (hξs.of_le (by simp))
     have hgh := continuousAt_gradient_of_contDiffAt (hh.of_le (by simp))
     unfold cutoffError
@@ -373,37 +432,39 @@ theorem integrable_mass (hcol : C.IsCollar W F) :
   C.integrable_sphere_indicator_of_eq (fun _ hx ↦ hξ.continuousAt_mass hcol.contDiff hx)
     fun _ hx ↦ hξ.mass_eq hcol hx
 
-theorem integrable_error (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+theorem integrable_error_of_base (hc : CertificateBaseHolds (n - 1) ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) :
     Integrable (fun u : sphere (0 : E n) 1 ↦ C.D.indicator (cutoffError c C.u ξ) u)
       (volume : Measure (E n)).toSphere :=
-  C.integrable_sphere_indicator_of_eq (fun _ hx ↦ hξ.continuousAt_error hc hε hcol hs hx)
+  C.integrable_sphere_indicator_of_eq (fun _ hx ↦ hξ.continuousAt_error_of_base hc hε hcol hs hx)
     fun _ hx ↦ hξ.error_eq hcol hx
 
 /-! ### The pointwise comparison -/
 
-/-- **Pointwise comparison** at a unit point of `D ∩ K`: with `v = ξh` and `Z_ξ = ξ² Z`,
-`ε ξ² w^{2a} ≤ div Z_ξ - (|∇v|² + β² v²) + (h²|∇ξ|² + 2ξh⟪∇h, ∇ξ⟫ - 2ξ⟪Z, ∇ξ⟫)`. -/
-theorem pointwise_of_mem (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+/-- **Pointwise comparison at level `κ`** at a unit point of `D ∩ K`: with `v = ξh` and
+`Z_ξ = ξ² Z`, `ε ξ² w^{2a} ≤ div Z_ξ - (|∇v|² + κ v²) + (h²|∇ξ|² + 2ξh⟪∇h, ∇ξ⟫ - 2ξ⟪Z, ∇ξ⟫)`. -/
+theorem pointwise_of_mem_at {κ : ℝ} (hc : LevelCertificateHolds (n - 1) κ ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
     (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hxK : x ∈ K) (hxD : x ∈ C.D) :
     ε * cutoffMass C.u ξ x ≤
-      divergence (cutoffTestZ c F ξ) x - energyDensity c F ξ x + cutoffError c C.u ξ x := by
+      divergence (cutoffTestZ c F ξ) x - energyDensityAt c κ F ξ x + cutoffError c C.u ξ x := by
   have hx0 := hξ.ne_zero hxK
   have hx1 := hξ.norm_eq_one hxK
   have hxW' : radialProj x ∈ W := by rw [hξ.radialProj_eq hxK]; exact hξ.subset_W hxK
   have hxD' : radialProj x ∈ C.D := by rw [hξ.radialProj_eq hxK]; exact hxD
-  have hg := hξ.subset_goodSet hc hε hcol hs hxK
+  have hg := hξ.subset_goodSet_of_base hc.toBase hε hcol hs hxK
   have hH := ConeData.IsCollar.fluxH_eventuallyEq (c := c) hcol hx0 hxW' hxD'
   have hZ := ConeData.IsCollar.fluxZ_eventuallyEq (c := c) hcol hx0 hxW' hxD'
   have hWe := (ConeData.IsCollar.fluxW_eventuallyEq hcol hx0 hxW' hxD').self_of_nhds
   have hξd : DifferentiableAt ℝ ξ x :=
     (hξ.smooth x hxK).self_of_nhds.differentiableAt (by simp)
   have hZu : DifferentiableAt ℝ (fluxZ c C.u) x :=
-    ((contDiffAt_fluxZ hc hx0 hcol.contDiff.contDiffAt hg.2.1).differentiableAt
+    ((contDiffAt_fluxZ_of_base hc.toBase hx0 hcol.contDiff.contDiffAt hg.2.1).differentiableAt
       (by simp)).congr_of_eventuallyEq hZ.symm
   have hHu : DifferentiableAt ℝ (fluxH c C.u) x :=
-    ((contDiffAt_fluxH hc hx0 hcol.contDiff.contDiffAt hg.2.1 hg.2.2.1.ne').differentiableAt
-      (by simp)).congr_of_eventuallyEq hH.symm
+    ((contDiffAt_fluxH_of_base hc.toBase hx0 hcol.contDiff.contDiffAt hg.2.1
+      hg.2.2.1.ne').differentiableAt (by simp)).congr_of_eventuallyEq hH.symm
   -- the divergence of `ξ² Z`
   have hdiv : divergence (cutoffTestZ c F ξ) x =
       ξ x ^ 2 * divergence (fluxZ c C.u) x + 2 * ξ x * ⟪fluxZ c C.u x, ∇ ξ x⟫ := by
@@ -425,7 +486,7 @@ theorem pointwise_of_mem (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) 
   obtain ⟨hu, hΔ⟩ := ConeData.contDiffAt_u_and_eventually_laplacian hxD
     (hcol.notMem_sing (hξ.subset_W hxK))
   have hwu : 0 < fluxW C.u x := by rw [← hWe]; exact hg.2.1
-  have hint := div_fluxZ_ge hc hε C.isOneHomogeneous_u hx1 hu hΔ hwu (hs x hxD)
+  have hint := div_fluxZ_ge_at hc hε C.isOneHomogeneous_u hx1 hu hΔ hwu (hs x hxD)
   have hnorm : ‖ξ x • ∇ (fluxH c C.u) x + fluxH c C.u x • ∇ ξ x‖ ^ 2 =
       ξ x ^ 2 * ‖∇ (fluxH c C.u) x‖ ^ 2 +
         2 * ξ x * fluxH c C.u x * ⟪∇ (fluxH c C.u) x, ∇ ξ x⟫ +
@@ -434,20 +495,21 @@ theorem pointwise_of_mem (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) 
       Real.norm_eq_abs, Real.norm_eq_abs, mul_pow, mul_pow, sq_abs, sq_abs]
     simp only [RCLike.conj_to_real]
     ring
-  unfold energyDensity cutoffError cutoffMass
+  unfold energyDensityAt cutoffError cutoffMass
   rw [hdiv, hgrad, hv, hnorm]
   nlinarith [mul_le_mul_of_nonneg_left hint (sq_nonneg (ξ x))]
 
-/-- **Pointwise comparison on the link**: at every unit vector, for the indicators of `D`. -/
-theorem pointwise (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
-    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) (u : sphere (0 : E n) 1) :
+/-- **Pointwise comparison on the link at level `κ`**: at every unit vector, for the indicators
+of `D`. -/
+theorem pointwise_at {κ : ℝ} (hc : LevelCertificateHolds (n - 1) κ ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F) (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) (u : sphere (0 : E n) 1) :
     ε * C.D.indicator (cutoffMass C.u ξ) u ≤
-      C.D.indicator (divergence (cutoffTestZ c F ξ)) u - C.D.indicator (energyDensity c F ξ) u +
-        C.D.indicator (cutoffError c C.u ξ) u := by
+      C.D.indicator (divergence (cutoffTestZ c F ξ)) u -
+        C.D.indicator (energyDensityAt c κ F ξ) u + C.D.indicator (cutoffError c C.u ξ) u := by
   by_cases hD : (u : E n) ∈ C.D
   · simp only [indicator_of_mem hD]
     by_cases hK : (u : E n) ∈ K
-    · exact hξ.pointwise_of_mem hc hε hcol hs hK hD
+    · exact hξ.pointwise_of_mem_at hc hε hcol hs hK hD
     · have hx : (u : E n) ∈ closure C.D ∩ sphere 0 1 := ⟨_root_.subset_closure hD, u.2⟩
       have h1 := (hξ.eventually_off (c := c) hx hK).self_of_nhds
       have h2 : divergence (cutoffTestZ c F ξ) u = 0 := by
@@ -456,9 +518,78 @@ theorem pointwise (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol :
       have h3 : ∇ (cutoffTestV c F ξ) u = 0 := by
         rw [(hξ.testV_eventuallyEq_zero (c := c) hx hK).gradient_eq]
         simp [gradient]
-      simp [cutoffMass, cutoffError, energyDensity, h1.1, h1.2.1, h1.2.2.1, h2, h3]
+      simp [cutoffMass, cutoffError, energyDensityAt, h1.1, h1.2.1, h1.2.2.1, h2, h3]
   · simp only [indicator_of_notMem hD]
     simp
+
+/-- **The integrated comparison at level `κ`** for a fixed cut-off: if the link satisfies the
+spectral lower bound at level `κ` and `c` the certificate at level `κ`, then
+
+  `ε ∫_{D ∩ S^{n-1}} ξ² w^{2a} dσ ≤ ∫_{D ∩ S^{n-1}} (h²|∇ξ|² + 2ξh⟪∇h, ∇ξ⟫ - 2ξ⟪Z, ∇ξ⟫) dσ`. -/
+theorem integrated_comparison_at {κ : ℝ} (hc : LevelCertificateHolds (n - 1) κ ε δ c)
+    (hε : 0 < ε) (hcol : C.IsCollar W F) (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1)
+    (hsign : BoundarySign c C) (hspec : SpectralLowerBound C κ) :
+    ε * ∫ u : sphere (0 : E n) 1, C.D.indicator (cutoffMass C.u ξ) u
+        ∂(volume : Measure (E n)).toSphere ≤
+      ∫ u : sphere (0 : E n) 1, C.D.indicator (cutoffError c C.u ξ) u
+        ∂(volume : Measure (E n)).toSphere := by
+  set σ := (volume : Measure (E n)).toSphere
+  have hcomp := hspec _ _ _ _ (hξ.isSphericalTest_of_base hc.toBase hε hcol hs)
+    (hξ.sphericalBoundaryCondition hcol hsign)
+  have iD : Integrable (fun u : sphere (0 : E n) 1 ↦
+      C.D.indicator (divergence (cutoffTestZ c F ξ)) u) σ :=
+    C.integrable_sphere_indicator fun _ hx ↦
+      hξ.continuousAt_divergence_testZ_of_base hc.toBase hε hcol hs hx
+  have iG : Integrable (fun u : sphere (0 : E n) 1 ↦ C.D.indicator (energyDensityAt c κ F ξ) u)
+      σ :=
+    C.integrable_sphere_indicator fun _ hx ↦
+      hξ.continuousAt_energyDensityAt hc.toBase hε hcol hs hx
+  have iM := hξ.integrable_mass hcol
+  have iE := hξ.integrable_error_of_base hc.toBase hε hcol hs
+  have hmono : ∫ u : sphere (0 : E n) 1, ε * C.D.indicator (cutoffMass C.u ξ) u ∂σ ≤
+      ∫ u : sphere (0 : E n) 1, (C.D.indicator (divergence (cutoffTestZ c F ξ)) u -
+        C.D.indicator (energyDensityAt c κ F ξ) u + C.D.indicator (cutoffError c C.u ξ) u) ∂σ :=
+    integral_mono (iM.const_mul ε) ((iD.sub iG).add iE) (hξ.pointwise_at hc hε hcol hs)
+  have iDG : Integrable (fun u : sphere (0 : E n) 1 ↦
+      C.D.indicator (divergence (cutoffTestZ c F ξ)) u -
+        C.D.indicator (energyDensityAt c κ F ξ) u) σ := iD.sub iG
+  rw [integral_const_mul, integral_add iDG iE, integral_sub iD iG] at hmono
+  have hG : ∫ u : sphere (0 : E n) 1, C.D.indicator (energyDensityAt c κ F ξ) u ∂σ =
+      ∫ u : sphere (0 : E n) 1, C.D.indicator (fun x ↦ ‖∇ (cutoffTestV c F ξ) x‖ ^ 2 +
+        κ * cutoffTestV c F ξ x ^ 2) u ∂σ := rfl
+  linarith
+
+theorem continuousAt_energyDensity (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1) :
+    ContinuousAt (energyDensity c F ξ) x :=
+  continuousAt_energyDensityAt (κ := hardyConst (n - 1)) hξ hc.toBase hε hcol hs hx
+
+theorem continuousAt_error (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε)
+    (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hx : x ∈ closure C.D ∩ sphere 0 1) :
+    ContinuousAt (cutoffError c F ξ) x :=
+  continuousAt_error_of_base hξ hc.toBase hε hcol hs hx
+
+theorem integrable_error (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) :
+    Integrable (fun u : sphere (0 : E n) 1 ↦ C.D.indicator (cutoffError c C.u ξ) u)
+      (volume : Measure (E n)).toSphere :=
+  integrable_error_of_base hξ hc.toBase hε hcol hs
+
+theorem pointwise_of_mem (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) {x : E n} (hxK : x ∈ K) (hxD : x ∈ C.D) :
+    ε * cutoffMass C.u ξ x ≤
+      divergence (cutoffTestZ c F ξ) x - energyDensity c F ξ x + cutoffError c C.u ξ x :=
+  pointwise_of_mem_at hξ hc.toLevel hε hcol hs hxK hxD
+
+/-- **Pointwise comparison on the link**: at every unit vector, for the indicators of `D`. -/
+theorem pointwise (hc : CertificateHolds (n - 1) ε δ c) (hε : 0 < ε) (hcol : C.IsCollar W F)
+    (hs : ∀ y ∈ C.D, ‖∇ C.u y‖ ^ 2 ≤ 1) (u : sphere (0 : E n) 1) :
+    ε * C.D.indicator (cutoffMass C.u ξ) u ≤
+      C.D.indicator (divergence (cutoffTestZ c F ξ)) u - C.D.indicator (energyDensity c F ξ) u +
+        C.D.indicator (cutoffError c C.u ξ) u :=
+  pointwise_at hξ hc.toLevel hε hcol hs u
 
 /-- **The integrated comparison** for a fixed cut-off:
 
@@ -468,30 +599,8 @@ theorem integrated_comparison (hn : 3 ≤ n) (hc : CertificateHolds (n - 1) ε �
     ε * ∫ u : sphere (0 : E n) 1, C.D.indicator (cutoffMass C.u ξ) u
         ∂(volume : Measure (E n)).toSphere ≤
       ∫ u : sphere (0 : E n) 1, C.D.indicator (cutoffError c C.u ξ) u
-        ∂(volume : Measure (E n)).toSphere := by
-  set σ := (volume : Measure (E n)).toSphere
-  have hcomp := spherical_comparison_of_three_le hn (hξ.isSphericalTest hc hε hcol hs)
-    (hξ.sphericalBoundaryCondition hcol hsign)
-  rw [← hardyConst_sub_one (by omega : 1 ≤ n)] at hcomp
-  have iD : Integrable (fun u : sphere (0 : E n) 1 ↦
-      C.D.indicator (divergence (cutoffTestZ c F ξ)) u) σ :=
-    C.integrable_sphere_indicator fun _ hx ↦ hξ.continuousAt_divergence_testZ hc hε hcol hs hx
-  have iG : Integrable (fun u : sphere (0 : E n) 1 ↦ C.D.indicator (energyDensity c F ξ) u) σ :=
-    C.integrable_sphere_indicator fun _ hx ↦ hξ.continuousAt_energyDensity hc hε hcol hs hx
-  have iM := hξ.integrable_mass hcol
-  have iE := hξ.integrable_error hc hε hcol hs
-  have hmono : ∫ u : sphere (0 : E n) 1, ε * C.D.indicator (cutoffMass C.u ξ) u ∂σ ≤
-      ∫ u : sphere (0 : E n) 1, (C.D.indicator (divergence (cutoffTestZ c F ξ)) u -
-        C.D.indicator (energyDensity c F ξ) u + C.D.indicator (cutoffError c C.u ξ) u) ∂σ :=
-    integral_mono (iM.const_mul ε) ((iD.sub iG).add iE) (hξ.pointwise hc hε hcol hs)
-  have iDG : Integrable (fun u : sphere (0 : E n) 1 ↦
-      C.D.indicator (divergence (cutoffTestZ c F ξ)) u -
-        C.D.indicator (energyDensity c F ξ) u) σ := iD.sub iG
-  rw [integral_const_mul, integral_add iDG iE, integral_sub iD iG] at hmono
-  have hG : ∫ u : sphere (0 : E n) 1, C.D.indicator (energyDensity c F ξ) u ∂σ =
-      ∫ u : sphere (0 : E n) 1, C.D.indicator (fun x ↦ ‖∇ (cutoffTestV c F ξ) x‖ ^ 2 +
-        hardyConst (n - 1) * cutoffTestV c F ξ x ^ 2) u ∂σ := rfl
-  linarith
+        ∂(volume : Measure (E n)).toSphere :=
+  integrated_comparison_at hξ hc.toLevel hε hcol hs hsign (spectralLowerBound_hardy hn C)
 
 end IsCutoffData
 

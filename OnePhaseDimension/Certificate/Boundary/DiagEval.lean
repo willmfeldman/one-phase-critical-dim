@@ -294,44 +294,72 @@ theorem eval_vPoly (i j k : Fin 5) :
     eval_pPoly, eval_s0Poly, Coeffs.bdryV]
   ring
 
-/-- **The boundary expression at the diagonal data** is `Q⁻¹` times the value of `sPoly`. -/
+/-- The first summand of `sPoly` at the diagonal data. -/
+theorem eval_sPoly_one : eval (mul (smul (-1) lamPoly) fPoly) x =
+    certQ * (-dvec x 4 * tableCoeffs.f (diagA x, e5, 0)) := by
+  rw [eval_mul, eval_smul, eval_lamPoly', eval_fPoly]; push_cast; ring
+
+/-- The second summand of `sPoly` at the diagonal data. -/
+theorem eval_sPoly_two : eval (sum5 fun j => sum5 fun k =>
+    mul (merge (s0Poly j k) (mul (pPoly j) (pPoly k))) (uPoly j k)) x =
+    certQ * ∑ j, ∑ k, tableCoeffs.U (diagA x, e5, 0) j k *
+      (Coeffs.bdryS0 (diagA x) (dvec x 4) j k + e5 j * e5 k) := by
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [eval_mul, eval_merge, eval_mul, eval_s0Poly, eval_pPoly, eval_pPoly, eval_uPoly]; ring
+
+/-- The third summand of `sPoly` at the diagonal data. -/
+theorem eval_sPoly_three : eval (sum5 fun l => sum5 fun i => sum5 fun j => sum5 fun k =>
+    mul (mul (pPoly l) (vPoly i j k)) (merge (kPoly l i j k) (smul (-1) (kPoly i l j k)))) x =
+    certQ * ∑ l, ∑ i, ∑ j, ∑ k, tableCoeffs.C (diagA x, e5, 0) l i j k * e5 l *
+      Coeffs.bdryV (diagA x) e5 (dvec x 4) i j k := by
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [eval_mul, eval_mul, eval_merge, eval_smul, eval_pPoly, eval_vPoly, eval_kPoly,
+    eval_kPoly, Coeffs.C]
+  push_cast; ring
+
+/-- The fourth summand of `sPoly` at the diagonal data. -/
+theorem eval_sPoly_four : eval (sum5 fun l => mul (pPoly l) (mPoly l)) x =
+    certQ * ∑ l, e5 l * tableCoeffs.M (diagA x, e5, 0) l := by
+  rw [eval_sum5, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun l _ => ?_
+  rw [eval_mul, eval_pPoly, eval_mPoly]; ring
+
+/-- A four-term list sum of evaluations, unfolded. Stated for arbitrary polynomials, so that the
+kernel checks it once, on variables. -/
+theorem sum_map_eval_four (a b c d : Poly4) :
+    ([a, b, c, d].map fun P => eval P x).sum =
+      eval a x + (eval b x + (eval c x + (eval d x + 0))) := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+/-- `sPoly` evaluates to the sum of its four summands. -/
+theorem eval_sPoly_split : eval sPoly x =
+    eval (mul (smul (-1) lamPoly) fPoly) x +
+      (eval (sum5 fun j => sum5 fun k =>
+          mul (merge (s0Poly j k) (mul (pPoly j) (pPoly k))) (uPoly j k)) x +
+        (eval (sum5 fun l => sum5 fun i => sum5 fun j => sum5 fun k =>
+            mul (mul (pPoly l) (vPoly i j k))
+              (merge (kPoly l i j k) (smul (-1) (kPoly i l j k)))) x +
+          (eval (sum5 fun l => mul (pPoly l) (mPoly l)) x + 0))) := by
+  rw [sPoly, eval_sum, sum_map_eval_four]
+
+/-- **The boundary expression at the diagonal data** is `Q⁻¹` times the value of `sPoly`.
+
+The proof regroups the four summands by `rw` alone, without `ring` on the large real-valued
+terms, so that a kernel replay never compares them by unfolding real arithmetic. -/
 theorem eval_sPoly :
     eval sPoly x = certQ * tableCoeffs.boundaryExpr (diagA x) e5 (dvec x 4) := by
-  have h1 : eval (mul (smul (-1) lamPoly) fPoly) x =
-      certQ * (-dvec x 4 * tableCoeffs.f (diagA x, e5, 0)) := by
-    rw [eval_mul, eval_smul, eval_lamPoly', eval_fPoly]; push_cast; ring
-  have h2 : eval (sum5 fun j => sum5 fun k =>
-      mul (merge (s0Poly j k) (mul (pPoly j) (pPoly k))) (uPoly j k)) x =
-      certQ * ∑ j, ∑ k, tableCoeffs.U (diagA x, e5, 0) j k *
-        (Coeffs.bdryS0 (diagA x) (dvec x 4) j k + e5 j * e5 k) := by
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [eval_mul, eval_merge, eval_mul, eval_s0Poly, eval_pPoly, eval_pPoly, eval_uPoly]; ring
-  have h3 : eval (sum5 fun l => sum5 fun i => sum5 fun j => sum5 fun k =>
-      mul (mul (pPoly l) (vPoly i j k)) (merge (kPoly l i j k) (smul (-1) (kPoly i l j k)))) x =
-      certQ * ∑ l, ∑ i, ∑ j, ∑ k, tableCoeffs.C (diagA x, e5, 0) l i j k * e5 l *
-        Coeffs.bdryV (diagA x) e5 (dvec x 4) i j k := by
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
-    rw [eval_mul, eval_mul, eval_merge, eval_smul, eval_pPoly, eval_vPoly, eval_kPoly,
-      eval_kPoly, Coeffs.C]
-    push_cast; ring
-  have h4 : eval (sum5 fun l => mul (pPoly l) (mPoly l)) x =
-      certQ * ∑ l, e5 l * tableCoeffs.M (diagA x, e5, 0) l := by
-    rw [eval_sum5, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun l _ => ?_
-    rw [eval_mul, eval_pPoly, eval_mPoly]; ring
-  simp only [sPoly, eval_sum, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, h1, h2,
-    h3, h4, Coeffs.boundaryExpr]
-  ring
+  rw [eval_sPoly_split, eval_sPoly_one, eval_sPoly_two, eval_sPoly_three, eval_sPoly_four,
+    Coeffs.boundaryExpr, add_zero, mul_add, mul_add, mul_add, add_assoc, add_assoc]
 
 end Boundary
 

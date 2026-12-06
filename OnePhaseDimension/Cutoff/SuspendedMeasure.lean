@@ -201,7 +201,7 @@ theorem lintegral_halfPlane (ha : Measurable (uncurry a)) :
         rw [hsym]
         simp only [mem_ofPred_eq, not_lt]
         exact mul_nonpos_of_nonneg_of_nonpos hr.le hs
-      rw [hL, indicator_of_notMem hnmem, indicator_of_notMem (fun h ↦ hpos h.1)]
+      rw [hL, indicator_of_notMem hnmem, indicator_of_notMem (fun (h : t ∈ Ioo 0 π) ↦ hpos h.1)]
       simp
   rw [setLIntegral_congr_fun polarCoord.open_target.measurableSet h2]
   have hf : Measurable fun r : ℝ ↦ ENNReal.ofReal (r ^ 5) * unitCutoff r :=
@@ -411,7 +411,7 @@ theorem integrable_sphere_suspension_rpow {p : ℝ} (hp : 0 ≤ p + 4) {b : E 5 
   have hnorm : ∀ θ : sphere (0 : E 6) 1, ‖‖dropLast θ‖ ^ p * b (dropLast θ)‖ₑ =
       ENNReal.ofReal (‖dropLast θ‖ ^ p) * ENNReal.ofReal (b (radialProj (dropLast θ))) := by
     intro θ
-    rw [hbr, Real.enorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (hb0 _)),
+    rw [hbr, Real.eNorm_eq_ofReal (mul_nonneg (Real.rpow_nonneg (norm_nonneg _) _) (hb0 _)),
       ENNReal.ofReal_mul (Real.rpow_nonneg (norm_nonneg _) _)]
   simp only [HasFiniteIntegral, hnorm]
   have key := lintegral_sphere_suspension (a := fun ρ _ ↦ ENNReal.ofReal (ρ ^ p))
@@ -432,7 +432,7 @@ theorem integrable_sphere_suspension_rpow {p : ℝ} (hp : 0 ≤ p + 4) {b : E 5 
     simp only [HasFiniteIntegral] at h
     convert h using 2 with y
     funext y
-    rw [Real.enorm_eq_ofReal (hb0 _)]
+    rw [Real.eNorm_eq_ofReal (hb0 _)]
 
 theorem measurable_indicator_of_continuousOn {n : ℕ} {s : Set (E n)} (hs : IsOpen s)
     {F : E n → ℝ} (hF : ContinuousOn F s) : Measurable (s.indicator F) := by
@@ -483,9 +483,11 @@ theorem measurable_indicator_dominatorO (a : ℝ) : Measurable (C.D.indicator (C
       · rw [indicator_of_mem hx,
           indicator_of_mem (show x ∈ {x | x ∈ C.D ∧ 0 < C.wSq x} from ⟨hx, hw⟩)]
         simp [dominatorO, hw]
-      · rw [indicator_of_mem hx, indicator_of_notMem (fun h ↦ hw h.2)]
+      · rw [indicator_of_mem hx,
+          indicator_of_notMem (show x ∉ {x | x ∈ C.D ∧ 0 < C.wSq x} from fun h ↦ hw h.2)]
         simp [dominatorO, hw]
-    · rw [indicator_of_notMem hx, indicator_of_notMem (fun h ↦ hx h.1)]
+    · rw [indicator_of_notMem hx,
+        indicator_of_notMem (show x ∉ {x | x ∈ C.D ∧ 0 < C.wSq x} from fun h ↦ hx h.1)]
   rw [heq]
   refine measurable_indicator_of_continuousOn (C.isOpen_wSq_pos hS) fun x hx ↦ ?_
   have hw := (C.continuousOn_wSq hS).continuousAt (C.isOpen_D.mem_nhds hx.1)

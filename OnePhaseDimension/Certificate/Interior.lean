@@ -76,20 +76,35 @@ theorem ySqPoly_eval {d : CertData} (hd : d.Admissible) (ι : ℕ → Fin 5) :
   push_cast
   ring
 
+/-- A three-term list sum of values, unfolded. Stated for arbitrary polynomials, so that the
+kernel checks it once, on variables. -/
+theorem sum_map_eval_three (P Q R : Poly) (d : CertData) (ι : ℕ → Fin 5) :
+    ([P, Q, R].map fun S => S.eval d ι).sum = P.eval d ι + (Q.eval d ι + (R.eval d ι + 0)) := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+/-- The arithmetic of the collection identity, on variables. -/
+theorem remainder_eval_arith (G I w z L X : ℝ) :
+    G + (certQ ^ 2 * (2 / 25 * w ^ 2 + 2 / 25 * z ^ 2 + 1 / 4 * L + X) +
+        (((-1 : ℤ) : ℝ) * (certQ ^ 2 * I) + 0)) =
+      G + certQ ^ 2 * (2 / 25 * w ^ 2 + 2 / 25 * z ^ 2 + 1 / 4 * L + X) - certQ ^ 2 * I := by
+  push_cast
+  ring
+
 /-- **Collection identity**: on the constrained data the collected remainder is
-`Q² (Γ + ∑ d_i y_i² − 𝓘)`, with `Q² Γ` the value of the collected Gram polynomial. -/
+`Q² (Γ + ∑ d_i y_i² − 𝓘)`, with `Q² Γ` the value of the collected Gram polynomial.
+
+The large terms are moved by `rw` only and the arithmetic is done on variables
+(`remainder_eval_arith`), so that a kernel replay stays cheap. -/
 theorem remainderPoly_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
     Poly.eval remainderPoly (certDataOf A X p g w z ℓ) ι =
       Poly.eval gammaPoly (certDataOf A X p g w z ℓ) ι +
         certQ ^ 2 * (2 / 25 * w ^ 2 + 2 / 25 * z ^ 2 + 1 / 4 * sq1 ℓ + sq3 X) -
         certQ ^ 2 * tableCoeffs.interiorExpr A X p g w z ℓ := by
   have hd := admissible_certDataOf (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) hA hA1 hX
-  rw [remainderPoly, Poly.eval_mergeAll]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-  rw [Poly.eval_smul, interiorPoly_eval hA hA1 hX, ySqPoly_eval hd]
-  simp only [certDataOf_w, certDataOf_z, certDataOf_ell, certDataOf_X, sq1]
-  push_cast
-  ring
+  rw [remainderPoly, Poly.eval_mergeAll, sum_map_eval_three, Poly.eval_smul,
+    interiorPoly_eval hA hA1 hX, ySqPoly_eval hd, certDataOf_w, certDataOf_z, certDataOf_ell,
+    certDataOf_X, ← sq1]
+  exact remainder_eval_arith _ _ _ _ _ _
 
 /-- **Positivity of the Gram part** on the constrained data with `χ ≥ 0`. -/
 theorem gammaPoly_eval_nonneg (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X)

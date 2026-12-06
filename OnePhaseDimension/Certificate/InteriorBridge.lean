@@ -294,49 +294,103 @@ theorem lin_rowsPoly_famRows (F : Fam) : (rowsPoly (famRows F)).lin Poly.ind0 = 
 
 theorem famEntries_eq (F : Fam) : famEntries F = (famRows F).map fun r => (r.coef, r.key) := rfl
 
+/-- The keys of every family of the first table do not involve `X`. -/
+theorem rowsXFree_famEntries (F : Fam) : RowsXFree (famEntries F) := by
+  cases F
+  exacts [rowsOfRank_famEntries_f.plain.xFree, rowsOfRank_famEntries_U.plain.xFree,
+    rowsOfRank_famEntries_K.plain.xFree, rowsOfRank_famEntries_M.plain.xFree,
+    rowsOfRank_famEntries_P.plain.xFree]
+
+/-! The value of each family is computed in its own lemma and the five values are combined in
+`interior_arith`, on variables, so that the large terms move by `rw` only and a kernel replay
+stays cheap. -/
+
+/-- The collected `f` family is `Q²` times its part of the interior expression. -/
+theorem rowsPoly_f_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
+    (rowsPoly (famRows .f)).eval (certDataOf A X p g w z ℓ) ι =
+      certQ ^ 2 * iPartF A X p g w z ℓ tableCoeffs.f := by
+  rw [eval_rowsPoly (lin_rowsPoly_famRows .f) (admissible_certDataOf hA hA1 hX) ι,
+    show tableCoeffs.f = polyMap (famEntries .f) certQ (fun _ => 0) from rfl,
+    iPartF_polyMap _ _ _ _ _ _ _ _ _ _ (rowsXFree_famEntries .f), famEntries_eq, List.map_map,
+    ← List.sum_map_mul_left]
+  congr 1
+  refine List.map_congr_left fun r hr => ?_
+  rw [rowVal_eq_f (fam_of_mem hr) (rowCheck_of_mem hr) hA hA1 hX ι, Function.comp_apply]
+
+/-- The collected `U` family is `Q²` times its part of the interior expression. -/
+theorem rowsPoly_U_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
+    (rowsPoly (famRows .U)).eval (certDataOf A X p g w z ℓ) ι =
+      certQ ^ 2 * iPartU A X p g w z tableCoeffs.U := by
+  rw [eval_rowsPoly (lin_rowsPoly_famRows .U) (admissible_certDataOf hA hA1 hX) ι,
+    show tableCoeffs.U = famTen2 (famEntries .U) certQ from rfl,
+    iPartU_famTen2 _ _ _ _ _ _ _ _ (rowsXFree_famEntries .U), famEntries_eq, List.map_map,
+    ← List.sum_map_mul_left]
+  congr 1
+  refine List.map_congr_left fun r hr => ?_
+  rw [rowVal_eq_U (fam_of_mem hr) (rowCheck_of_mem hr) hA hA1 hX ι, Function.comp_apply]
+
+/-- The collected `K` family is `Q²` times its part of the interior expression. -/
+theorem rowsPoly_K_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
+    (rowsPoly (famRows .K)).eval (certDataOf A X p g w z ℓ) ι =
+      certQ ^ 2 * iPartK A X p g w z tableCoeffs.K := by
+  rw [eval_rowsPoly (lin_rowsPoly_famRows .K) (admissible_certDataOf hA hA1 hX) ι,
+    show tableCoeffs.K = famTen4 (famEntries .K) certQ from rfl,
+    iPartK_famTen4 _ _ _ _ _ _ _ _ (rowsXFree_famEntries .K), famEntries_eq, List.map_map,
+    ← List.sum_map_mul_left]
+  congr 1
+  refine List.map_congr_left fun r hr => ?_
+  rw [rowVal_eq_K (fam_of_mem hr) (rowCheck_of_mem hr) hA hA1 hX ι, Function.comp_apply]
+
+/-- The collected `M` family is `Q²` times its part of the interior expression. -/
+theorem rowsPoly_M_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
+    (rowsPoly (famRows .M)).eval (certDataOf A X p g w z ℓ) ι =
+      certQ ^ 2 * iPartV A X p g w z (2 * aExp + 1) w tableCoeffs.M := by
+  rw [eval_rowsPoly (lin_rowsPoly_famRows .M) (admissible_certDataOf hA hA1 hX) ι,
+    show tableCoeffs.M = famVec (famEntries .M) certQ from rfl,
+    iPartV_famVec _ _ _ _ _ _ _ _ _ _ (rowsXFree_famEntries .M), famEntries_eq, List.map_map,
+    ← List.sum_map_mul_left]
+  congr 1
+  refine List.map_congr_left fun r hr => ?_
+  rw [rowVal_eq_V (rowCheck_of_mem hr) (Or.inl ⟨fam_of_mem hr, rfl, rfl⟩) hA hA1 hX ι,
+    Function.comp_apply]
+
+/-- The collected `P` family is `Q²` times its part of the interior expression. -/
+theorem rowsPoly_P_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
+    (rowsPoly (famRows .P)).eval (certDataOf A X p g w z ℓ) ι =
+      certQ ^ 2 * iPartV A X p g w z (2 * aExp) z tableCoeffs.P := by
+  rw [eval_rowsPoly (lin_rowsPoly_famRows .P) (admissible_certDataOf hA hA1 hX) ι,
+    show tableCoeffs.P = famVec (famEntries .P) certQ from rfl,
+    iPartV_famVec _ _ _ _ _ _ _ _ _ _ (rowsXFree_famEntries .P), famEntries_eq, List.map_map,
+    ← List.sum_map_mul_left]
+  congr 1
+  refine List.map_congr_left fun r hr => ?_
+  rw [rowVal_eq_V (rowCheck_of_mem hr) (Or.inr ⟨fam_of_mem hr, rfl, rfl⟩) hA hA1 hX ι,
+    Function.comp_apply]
+
+/-- A five-term list sum of values, unfolded. Stated for arbitrary polynomials, so that the
+kernel checks it once, on variables. -/
+theorem sum_map_eval_five (P₁ P₂ P₃ P₄ P₅ : Poly) (d : CertData) (ι : ℕ → Fin 5) :
+    ([P₁, P₂, P₃, P₄, P₅].map fun P => P.eval d ι).sum =
+      P₁.eval d ι + (P₂.eval d ι + (P₃.eval d ι + (P₄.eval d ι + (P₅.eval d ι + 0)))) := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+/-- The arithmetic combining the five families, on variables. -/
+theorem interior_arith (c a₁ a₂ a₃ a₄ a₅ : ℝ) :
+    c * a₁ + (c * a₂ + (c * a₃ + (c * a₄ + (c * a₅ + 0)))) = c * (a₁ + a₂ + a₃ + a₄ + a₅) := by
+  ring
+
 /-- **The collected interior polynomial is `Q² 𝓘`** on the constrained data. -/
 theorem interiorPoly_eval (hA : IsSTF2 A) (hA1 : sq2 A = 1) (hX : IsSTF3 X) (ι : ℕ → Fin 5) :
     interiorPoly.eval (certDataOf A X p g w z ℓ) ι =
       certQ ^ 2 * tableCoeffs.interiorExpr A X p g w z ℓ := by
-  have hd := admissible_certDataOf (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) hA hA1 hX
-  have hev : ∀ F, (rowsPoly (famRows F)).eval (certDataOf A X p g w z ℓ) ι =
-      ((famRows F).map fun r => rowVal (certDataOf A X p g w z ℓ) ι r).sum := fun F =>
-    eval_rowsPoly (lin_rowsPoly_famRows F) hd ι
-  have hxf : ∀ F, RowsXFree (famEntries F) := fun F => by
-    cases F
-    exacts [rowsOfRank_famEntries_f.plain.xFree, rowsOfRank_famEntries_U.plain.xFree,
-      rowsOfRank_famEntries_K.plain.xFree, rowsOfRank_famEntries_M.plain.xFree,
-      rowsOfRank_famEntries_P.plain.xFree]
   rw [interiorExpr_split tableCoeffs
-    (fun j k => (contDiff_polyMap (n := 1) (hxf .U) certQ _).differentiable one_ne_zero _)
-    (fun l i j k => (contDiff_polyMap (n := 1) (hxf .K) certQ _).differentiable one_ne_zero _)]
-  rw [show tableCoeffs.f = polyMap (famEntries .f) certQ (fun _ => 0) from rfl,
-    show tableCoeffs.U = famTen2 (famEntries .U) certQ from rfl,
-    show tableCoeffs.K = famTen4 (famEntries .K) certQ from rfl,
-    show tableCoeffs.M = famVec (famEntries .M) certQ from rfl,
-    show tableCoeffs.P = famVec (famEntries .P) certQ from rfl,
-    iPartF_polyMap _ _ _ _ _ _ _ _ _ _ (hxf .f), iPartU_famTen2 _ _ _ _ _ _ _ _ (hxf .U),
-    iPartK_famTen4 _ _ _ _ _ _ _ _ (hxf .K), iPartV_famVec _ _ _ _ _ _ _ _ _ _ (hxf .M),
-    iPartV_famVec _ _ _ _ _ _ _ _ _ _ (hxf .P)]
-  simp only [famEntries_eq, List.map_map, Function.comp_def, mul_add, ← List.sum_map_mul_left]
-  rw [interiorPoly, Poly.eval_mergeAll]
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero, hev]
-  have e1 := List.map_congr_left fun r (hr : r ∈ famRows .f) =>
-    rowVal_eq_f (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) (fam_of_mem hr) (rowCheck_of_mem hr)
-      hA hA1 hX ι
-  have e2 := List.map_congr_left fun r (hr : r ∈ famRows .U) =>
-    rowVal_eq_U (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) (fam_of_mem hr) (rowCheck_of_mem hr)
-      hA hA1 hX ι
-  have e3 := List.map_congr_left fun r (hr : r ∈ famRows .K) =>
-    rowVal_eq_K (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) (fam_of_mem hr) (rowCheck_of_mem hr)
-      hA hA1 hX ι
-  have e4 := List.map_congr_left fun r (hr : r ∈ famRows .M) =>
-    rowVal_eq_V (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) (κ := 2 * aExp + 1) (s := w)
-      (rowCheck_of_mem hr) (Or.inl ⟨fam_of_mem hr, rfl, rfl⟩) hA hA1 hX ι
-  have e5 := List.map_congr_left fun r (hr : r ∈ famRows .P) =>
-    rowVal_eq_V (p := p) (g := g) (w := w) (z := z) (ℓ := ℓ) (κ := 2 * aExp) (s := z)
-      (rowCheck_of_mem hr) (Or.inr ⟨fam_of_mem hr, rfl, rfl⟩) hA hA1 hX ι
-  rw [e1, e2, e3, e4, e5]
-  ring
+    (fun j k => (contDiff_polyMap (n := 1) (rowsXFree_famEntries .U) certQ _).differentiable
+      one_ne_zero _)
+    (fun l i j k => (contDiff_polyMap (n := 1) (rowsXFree_famEntries .K) certQ _).differentiable
+      one_ne_zero _),
+    interiorPoly, Poly.eval_mergeAll, sum_map_eval_five, rowsPoly_f_eval hA hA1 hX,
+    rowsPoly_U_eval hA hA1 hX, rowsPoly_K_eval hA hA1 hX, rowsPoly_M_eval hA hA1 hX,
+    rowsPoly_P_eval hA hA1 hX]
+  exact interior_arith _ _ _ _ _ _
 
 end OnePhaseDimension.Certificate

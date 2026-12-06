@@ -501,10 +501,13 @@ theorem hessZero_isCompact : IsCompact C.hessZero := by
   refine (isCompact_sphere (0 : E n) 1).of_isClosed_subset ?_
     fun x hx ↦ mem_sphere_zero_iff_norm.2 hx.2.1
   refine isClosed_of_closure_subset fun y hy ↦ ?_
-  have hyc : y ∈ closure C.D := closure_mono (fun x hx ↦ hx.1) hy
+  have hyc : y ∈ closure C.D := by
+    refine closure_mono ?_ hy
+    exact fun x hx ↦ hx.1
   have hy1 : ‖y‖ = 1 := by
-    have : y ∈ closure (sphere (0 : E n) 1) :=
-      closure_mono (fun x hx ↦ mem_sphere_zero_iff_norm.2 hx.2.1) hy
+    have : y ∈ closure (sphere (0 : E n) 1) := by
+      refine closure_mono ?_ hy
+      exact fun x hx ↦ mem_sphere_zero_iff_norm.2 hx.2.1
     rwa [isClosed_sphere.closure_eq, mem_sphere_zero_iff_norm] at this
   have hy0 : y ≠ 0 := by rintro rfl; simp at hy1
   by_contra hyZ

@@ -1,5 +1,5 @@
 name = "one_phase_dimension"
-version = "0.1.2"
+version = "0.2.0"
 description = "Flatness of one-homogeneous minimizers of the one-phase Bernoulli problem in dimensions at most six"
 keywords = ["math"]
 defaultTargets = ["OnePhaseDimension"]
@@ -15,22 +15,22 @@ maxSynthPendingDepth = 3
 [[require]]
 name = "mathlib"
 scope = "leanprover-community"
-rev = "v4.35.0-rc3"
+rev = "v4.36.0"
 
 [[require]]
 name = "elliptic_bernoulli_foundations"
 git = "https://github.com/willmfeldman/elliptic-bernoulli-foundations"
-rev = "v0.4.0"
+rev = "v0.6.0"
 
 [[require]]
 name = "inner_variational"
 git = "https://github.com/willmfeldman/bernoulli-rectifiability"
-rev = "v0.4.2"
+rev = "v0.5.0"
 
 [[require]]
 name = "perron_variational"
 git = "https://github.com/willmfeldman/bernoulli-perron-variational"
-rev = "v0.2.1"
+rev = "v0.4.0"
 
 [[lean_lib]]
 name = "OnePhaseDimension"

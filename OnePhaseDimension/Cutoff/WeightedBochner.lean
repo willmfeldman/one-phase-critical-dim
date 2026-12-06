@@ -570,9 +570,11 @@ theorem indicator_weighted_eq {a : ℝ} (ha1 : a < 1) :
   · by_cases hw : 0 < C.wSq x
     · rw [indicator_of_mem hx,
         indicator_of_mem (show x ∈ {x | x ∈ C.D ∧ 0 < C.wSq x} from ⟨hx, hw⟩)]
-    · rw [indicator_of_mem hx, indicator_of_notMem (fun h ↦ hw h.2), C.rpow_wSq_eq_zero ha1 hw,
-        zero_mul]
-  · rw [indicator_of_notMem hx, indicator_of_notMem (fun h ↦ hx h.1)]
+    · rw [indicator_of_mem hx,
+        indicator_of_notMem (show x ∉ {x | x ∈ C.D ∧ 0 < C.wSq x} from fun h ↦ hw h.2),
+        C.rpow_wSq_eq_zero ha1 hw, zero_mul]
+  · rw [indicator_of_notMem hx,
+      indicator_of_notMem (show x ∉ {x | x ∈ C.D ∧ 0 < C.wSq x} from fun h ↦ hx h.1)]
 
 theorem measurable_weighted {a : ℝ} (ha1 : a < 1) :
     Measurable fun u : sphere (0 : E n) 1 ↦
@@ -761,9 +763,11 @@ theorem integrable_dominatorO [NeZero n] (hS : C.Sing = {0}) {a : ℝ} (ha : 1 /
         · rw [indicator_of_mem hx,
             indicator_of_mem (show x ∈ {x | x ∈ C.D ∧ 0 < C.wSq x} from ⟨hx, hw⟩)]
           simp [dominatorO, hw]
-        · rw [indicator_of_mem hx, indicator_of_notMem (fun h ↦ hw h.2)]
+        · rw [indicator_of_mem hx,
+            indicator_of_notMem (show x ∉ {x | x ∈ C.D ∧ 0 < C.wSq x} from fun h ↦ hw h.2)]
           simp [dominatorO, hw]
-      · rw [indicator_of_notMem hx, indicator_of_notMem (fun h ↦ hx h.1)]
+      · rw [indicator_of_notMem hx,
+          indicator_of_notMem (show x ∉ {x | x ∈ C.D ∧ 0 < C.wSq x} from fun h ↦ hx h.1)]
     rw [heq]
     refine measurable_sphere_indicator (C.isOpen_wSq_pos hS) fun x hx ↦ ?_
     have hw := (C.continuousOn_wSq hS).continuousAt (C.isOpen_D.mem_nhds hx.1)

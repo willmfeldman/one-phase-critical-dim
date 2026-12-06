@@ -262,7 +262,8 @@ theorem iteratedFDeriv_two_gradient_eq_zero {F : E → ℝ} {U : Set E} {z : E} 
     have h1 := hgrad z (mem_of_mem_nhds hU) hz
     rw [gradient, h0, map_zero, norm_zero] at h1
     norm_num at h1
-  have key := fderiv_apply_eq_zero_of_eq_zero_on_levelSet hU (hF.hasStrictFDerivAt (by norm_num))
+  have key := fderiv_apply_eq_zero_of_eq_zero_on_levelSet hU
+    (hF.hasStrictFDerivAt_fderiv (by norm_num))
     hF' hψ (fun y hy hy0 ↦ by rw [hgrad y hy (hz ▸ hy0)]; norm_num) (v := v)
     (by rwa [fderiv_apply_eq_inner_gradient])
   rw [fderiv_jetNormSq_one_apply e hF] at key
@@ -408,7 +409,7 @@ theorem iteratedFDeriv_three_normal {ι : Type*} [Fintype ι] (e : OrthonormalBa
     rw [gradient, h0, map_zero, norm_zero] at h1
     norm_num at h1
   have key := fderiv_apply_eq_zero_of_eq_zero_on_levelSet (hVo.mem_nhds hzV)
-    (hz3.hasStrictFDerivAt (by norm_num)) hF' hψ hvanish (v := v)
+    (hz3.hasStrictFDerivAt_fderiv (by norm_num)) hF' hψ hvanish (v := v)
     (by rwa [fderiv_apply_eq_inner_gradient])
   simp only [Pi.mul_apply] at key
   rw [e2 z hz2, e3 z, hw, zero_smul, add_zero] at key

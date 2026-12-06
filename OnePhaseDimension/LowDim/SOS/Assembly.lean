@@ -103,7 +103,71 @@ theorem scale_div_fifty : ((Nat.div scale 50 : ℕ) : ℝ) = (scale : ℝ) / 50 
     Nat.cast_div (Nat.dvd_of_mod_eq_zero (by decide +kernel)) (by norm_num)]
   norm_num
 
-/-! ### The lower bound -/
+/-- `⌊S/1000⌋ = S/1000` as a real number. -/
+theorem scale_div_thousand : ((Nat.div scale 1000 : ℕ) : ℝ) = (scale : ℝ) / 1000 := by
+  rw [show Nat.div scale 1000 = scale / 1000 from rfl,
+    Nat.cast_div (Nat.dvd_of_mod_eq_zero (by decide +kernel)) (by norm_num)]
+  norm_num
+
+/-- The residual's coefficient sum is at most `S/1000`, as a real inequality. -/
+theorem absSum_residualPoly_le_real : (1000 * absSum residualPoly : ℝ) ≤ scale := by
+  exact_mod_cast Nat.le_of_ble_eq_true absSum_residualPoly_le
+
+/-- `-[n-1+1] = -n` as a real number, for `n > 0`. -/
+theorem cast_negSucc_pred (n : ℕ) (hn : 0 < n) :
+    ((Int.negSucc (Nat.pred n) : ℤ) : ℝ) = -(n : ℝ) := by
+  rw [negSucc_pred n hn]; push_cast; ring
+
+/-! ### The lower bound
+
+The identity `total = 0` is evaluated summand by summand with lemmas stated on variables, the
+large terms are moved by `rw` only, and the final inequality is derived in
+`lower_bound_arith`, on variables, so that a kernel replay stays cheap. -/
+
+/-- A six-term list sum of values, unfolded. Stated for arbitrary polynomials, so that the kernel
+checks it once, on variables. -/
+theorem sum_map_eval_six (y : ℕ → ℝ) (P₁ P₂ P₃ P₄ P₅ P₆ : Poly) :
+    ([P₁, P₂, P₃, P₄, P₅, P₆].map (Poly.eval y)).sum = Poly.eval y P₁ + (Poly.eval y P₂ +
+      (Poly.eval y P₃ + (Poly.eval y P₄ + (Poly.eval y P₅ + (Poly.eval y P₆ + 0))))) := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+
+/-- The sum of squares of `y₇, …, y₁₀`, unfolded. -/
+theorem sum_sq_seven_ten (y : ℕ → ℝ) :
+    ([7, 8, 9, 10].map fun j => y j ^ 2).sum = y 7 ^ 2 + y 8 ^ 2 + y 9 ^ 2 + y 10 ^ 2 := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
+  ring
+
+/-- The sum of squares of `y₆, …, y₁₇` is `|v|²`. -/
+theorem sum_sq_eq_vSq (y : ℕ → ℝ) :
+    ([6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17].map fun j => y j ^ 2).sum = vSq y := by
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, vSq, sum_range_succ,
+    sum_range_zero]
+  ring
+
+/-- The kernel-checked identity `total = 0`, evaluated at `y`. -/
+theorem eval_total (y : ℕ → ℝ) :
+    (ofData 1 qPoly).eval y + (-((scale : ℝ) / 50) * (y 7 ^ 2 + y 8 ^ 2 + y 9 ^ 2 + y 10 ^ 2) +
+      (-((scale : ℝ) / 1000) * vSq y +
+        ((Poly.mergeAll (Poly.lmap (blockWithMult (Int.negSucc (Nat.pred gramScale)))
+            blocks)).eval y +
+          (-(ofData 1 residualPoly).eval y +
+            (hPoly.eval y * (ofData (-1) multPoly0).eval y + 0))))) = 0 := by
+  have h := congrArg (Poly.eval y) (Poly.eq_nil_of_isNil total_isNil)
+  rw [total, Poly.eval_mergeAll, sum_map_eval_six, eval_sqPoly, eval_sqPoly, Poly.eval_mul,
+    eval_ofData_neg, sum_sq_seven_ten, sum_sq_eq_vSq,
+    cast_negSucc_pred _ (by decide +kernel : 0 < Nat.div scale 50),
+    cast_negSucc_pred _ (by decide +kernel : 0 < Nat.div scale 1000), scale_div_fifty,
+    scale_div_thousand, Poly.eval_nil] at h
+  exact h
+
+/-- The final inequality, on variables. -/
+theorem lower_bound_arith (q W V B R H M S a : ℝ)
+    (h : q + (-(S / 50) * W + (-(S / 1000) * V + (B + (-R + (H * M + 0))))) = 0)
+    (hB : B ≤ 0) (hR : -(a * V) ≤ R) (hH : H = 0) (hS : 1000 * a ≤ S) (hV : 0 ≤ V) :
+    S / 50 * W ≤ q := by
+  rw [hH] at h
+  have hab : 0 ≤ (S / 1000 - a) * V := mul_nonneg (by linarith) hV
+  linarith
 
 /-- The scaled interior form is at least `S/50 · (y₇² + y₈² + y₉² + y₁₀²)` on the domain
 `y₀² + y₁² + (y₀ + y₁)² = 1`, `y₂² + y₃² + y₄² + y₅² ≤ 1`. -/
@@ -118,40 +182,11 @@ theorem qPoly_lower_bound (y : ℕ → ℝ) (hα : y 0 ^ 2 + y 1 ^ 2 + (y 0 + y 
       · nlinarith [sq_nonneg (y 0), sq_nonneg (y 0 + y 1)]
       all_goals nlinarith [sq_nonneg (y 2), sq_nonneg (y 3), sq_nonneg (y 4), sq_nonneg (y 5)]
     exact abs_le.2 ⟨by nlinarith [sq_nonneg (y i + 1)], by nlinarith [sq_nonneg (y i - 1)]⟩
-  have htot := congrArg (Poly.eval y) (Poly.eq_nil_of_isNil total_isNil)
-  rw [total, Poly.eval_mergeAll] at htot
-  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Poly.eval_nil,
-    add_zero, eval_sqPoly, Poly.eval_mul, eval_hPoly] at htot
-  have hpos : ∀ n : ℕ, 0 < n → ((Int.negSucc (Nat.pred n) : ℤ) : ℝ) = -(n : ℝ) := fun n hn => by
-    rw [negSucc_pred n hn]; push_cast; ring
-  rw [hpos _ (by decide +kernel), hpos _ (by decide +kernel)] at htot
   have hχ : 0 ≤ chiPoly.eval y := by rw [eval_chiPoly]; linarith
-  have hB := eval_blocks_nonpos hχ (sc := Int.negSucc (Nat.pred gramScale))
-    (Int.negSucc_lt_zero _).le blocks
-  have hR := neg_absSum_mul_le_eval_ofData hy residualPoly keysBelow_residualPoly
-  have hR' := eval_ofData_neg y residualPoly
-  have hh : 2 * y 0 ^ 2 + 2 * y 0 * y 1 + 2 * y 1 ^ 2 - 1 = 0 := by linear_combination hα
-  have hV : vSq y = y 6 ^ 2 + (y 7 ^ 2 + (y 8 ^ 2 + (y 9 ^ 2 + (y 10 ^ 2 + (y 11 ^ 2 +
-      (y 12 ^ 2 + (y 13 ^ 2 + (y 14 ^ 2 + (y 15 ^ 2 + (y 16 ^ 2 + y 17 ^ 2)))))))))) := by
-    simp [vSq, sum_range_succ]
-    ring
-  have hS : (1000 * absSum residualPoly : ℝ) ≤ scale := by
-    exact_mod_cast Nat.le_of_ble_eq_true absSum_residualPoly_le
-  have hS1000 : ((Nat.div scale 1000 : ℕ) : ℝ) = (scale : ℝ) / 1000 := by
-    rw [show Nat.div scale 1000 = scale / 1000 from rfl,
-      Nat.cast_div (Nat.dvd_of_mod_eq_zero (by decide +kernel)) (by norm_num)]
-    norm_num
-  rw [hR', hh, ← hV, hS1000, scale_div_fifty] at htot
-  have hVn : 0 ≤ vSq y := sum_nonneg fun _ _ => sq_nonneg _
-  have hab : 0 ≤ ((scale : ℝ) / 1000 - absSum residualPoly) * vSq y :=
-    mul_nonneg (by linarith) hVn
-  generalize (ofData 1 qPoly).eval y = q at htot ⊢
-  generalize (ofData 1 residualPoly).eval y = r at htot hR
-  generalize Poly.eval y (Poly.mergeAll (Poly.lmap (blockWithMult (Int.negSucc gramScale.pred))
-    blocks)) = b at htot hB
-  generalize (absSum residualPoly : ℝ) = a at hR hab
-  generalize vSq y = v at htot hR hab
-  generalize (scale : ℝ) = S at htot hab ⊢
-  linarith only [htot, hB, hR, hab]
+  have hh : hPoly.eval y = 0 := by rw [eval_hPoly]; linear_combination hα
+  exact lower_bound_arith _ _ _ _ _ _ _ _ _ (eval_total y)
+    (eval_blocks_nonpos hχ (Int.negSucc_lt_zero _).le blocks)
+    (neg_absSum_mul_le_eval_ofData hy residualPoly keysBelow_residualPoly) hh
+    absSum_residualPoly_le_real (sum_nonneg fun _ _ => sq_nonneg _)
 
 end OnePhaseDimension.LowDim.SOS

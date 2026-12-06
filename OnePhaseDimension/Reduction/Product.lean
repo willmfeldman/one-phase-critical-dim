@@ -163,7 +163,7 @@ theorem ae_ae_slices {P : E (k + 1) → Prop} (h : ∀ᵐ x, P x) :
 /-- An almost-everywhere statement on `ℝᵏ` lifts to `ℝ^{k+1}`. -/
 theorem ae_comp_projInit {P : E k → Prop} (h : ∀ᵐ y, P y) : ∀ᵐ x : E (k + 1), P (projInit k x) := by
   have h2 : ∀ᵐ p ∂((volume : Measure (E k)).prod (volume : Measure ℝ)), P p.1 :=
-    Measure.QuasiMeasurePreserving.ae (Measure.quasiMeasurePreserving_fst) h
+    QuasiMeasurePreserving.ae (Measure.quasiMeasurePreserving_fst) h
   exact measurePreserving_splitLast.quasiMeasurePreserving.ae h2
 
 /-! ### Integrability of suspended functions -/

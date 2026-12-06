@@ -41,7 +41,7 @@ theorem dilation_eq_comp (c : E d) (s : ℝ) :
   abel
 
 theorem quasiMeasurePreserving_dilation (c : E d) {s : ℝ} (hs : s ≠ 0) :
-    Measure.QuasiMeasurePreserving (fun x : E d ↦ c + s • (x - c)) volume volume := by
+    QuasiMeasurePreserving (fun x : E d ↦ c + s • (x - c)) volume volume := by
   rw [dilation_eq_comp]
   exact (measurePreserving_add_right volume _).quasiMeasurePreserving.comp
     (Measure.quasiMeasurePreserving_smul volume hs)
@@ -77,7 +77,7 @@ theorem eLpNorm_comp_dilation_le (c : E d) {s : ℝ} (hs : 1 ≤ s) {h : E d →
   rw [← e, hmap]
   refine eLpNorm_mono_measure _ ?_
   intro S
-  rw [Measure.smul_apply, smul_eq_mul]
+  rw [smul_apply, smul_eq_mul]
   exact mul_le_of_le_one_left zero_le hk
 
 theorem aestronglyMeasurable_comp_dilation {h : E d → ℝ} (hh : AEStronglyMeasurable h volume)

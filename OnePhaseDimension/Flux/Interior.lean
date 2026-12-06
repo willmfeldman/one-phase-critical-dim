@@ -27,6 +27,12 @@ let `m = n - 1`, and let `c` satisfy the certificate in `ℝ^m` with constants `
 
 The five-dimensional statement `div_fluxZ_ge` (`n = 6`, `β² = 4`, `ε = ε*`) is the case `m = 5`.
 
+**At a general level `κ`.** The square completion holds with any constant `κ` in place of `β²`
+(`interior_square_completion_at`), and for a certificate at level `κ`
+(`Gen.LevelCertificateHolds`) the interior comparison reads `div Z ≥ κh² + |∇h|² + ε w^{2a}`
+(`Gen.div_fluxZ_ge_at`); the statements with `β²` are the case `κ = β²`. The steps that use only
+the properties of `Gen.CertificateBaseHolds` are stated for it, with the suffix `_of_base`.
+
 ## Differences from the source
 
 The 2026-09-24 version eliminates the fourth derivatives with the curvature commutator of the
@@ -86,9 +92,9 @@ end ConeJets.IsConeJet
 
 /-! ### Smoothness of the coefficient entries -/
 
-namespace Gen.CertificateHolds
+namespace Gen.CertificateBaseHolds
 
-variable {m : ℕ} {c : Gen.Coeffs m} {ε δ : ℝ} (hc : Gen.CertificateHolds m ε δ c)
+variable {m : ℕ} {c : Gen.Coeffs m} {ε δ : ℝ} (hc : Gen.CertificateBaseHolds m ε δ c)
 include hc
 
 theorem contDiff_G_apply (l i j k : Fin m) : ContDiff ℝ ∞ (fun y ↦ c.G y l i j k) := by
@@ -108,19 +114,37 @@ theorem contDiff_M_apply (l : Fin m) : ContDiff ℝ ∞ (fun y ↦ c.M y l) :=
 theorem contDiff_P_apply (l : Fin m) : ContDiff ℝ ∞ (fun y ↦ c.P y l) :=
   contDiff_pi.1 hc.smooth_P l
 
+end Gen.CertificateBaseHolds
+
+namespace Gen.CertificateHolds
+
+variable {m : ℕ} {c : Gen.Coeffs m} {ε δ : ℝ} (hc : Gen.CertificateHolds m ε δ c)
+include hc
+
+theorem contDiff_G_apply (l i j k : Fin m) : ContDiff ℝ ∞ (fun y ↦ c.G y l i j k) :=
+  hc.toBase.contDiff_G_apply l i j k
+
+theorem contDiff_M_apply (l : Fin m) : ContDiff ℝ ∞ (fun y ↦ c.M y l) :=
+  hc.toBase.contDiff_M_apply l
+
+theorem contDiff_P_apply (l : Fin m) : ContDiff ℝ ∞ (fun y ↦ c.P y l) :=
+  hc.toBase.contDiff_P_apply l
+
 end Gen.CertificateHolds
 
 /-! ### The divergence identity -/
 
 namespace ConeJets.IsConeJet
 
+section
+
 variable {n : ℕ} {u : E n → ℝ} {J : ConeJets n} {c : Gen.Coeffs (n - 1)} {ε δ : ℝ}
-  (hc : Gen.CertificateHolds (n - 1) ε δ c)
+  (hc : Gen.CertificateBaseHolds (n - 1) ε δ c)
   (h : IsConeJet u J) (hu : ContDiffAt ℝ ∞ u J.x₀) (hw : Gen.sq2 J.T ≠ 0)
 include hc h hu hw
 
 /-- The derivative of the frame component `Z_l` along `τ_l` at `x₀`. -/
-theorem fderiv_fluxZComp (l : Fin (n - 1)) :
+theorem fderiv_fluxZComp_of_base (l : Fin (n - 1)) :
     fderiv ℝ (fun x ↦ c.fluxZComp (Gen.transTData u J.x₀ J.ι x) (Gen.transBData u J.x₀ J.ι x)
         (Gen.transPData u J.x₀ J.ι x) (transG u x) l) J.x₀ (frameVec J.ι l) =
       Gen.normW J.T ^ (2 * aExp) *
@@ -260,7 +284,7 @@ theorem sum_G_mul_DB_div :
 /-- **The divergence identity.** At `x₀`, with every `D_l` at `z = 1`,
 `w^{-2a} div Z = 5U:A + C(δA + δA) + [D_lG + (2a-1)q_lG]X + w[D_lM + (2a+1)q_lM]
   + D_lP + 2a q_lP`. -/
-theorem divergence_fluxZ_eq :
+theorem divergence_fluxZ_eq_of_base :
     divergence (Gen.fluxZ c u) J.x₀ = Gen.normW J.T ^ (2 * aExp) *
       (((n - 1 : ℕ) : ℝ) * ∑ j, ∑ k, c.U (Gen.normalizedA J.T, J.p, J.g) j k *
           Gen.normalizedA J.T j k +
@@ -274,7 +298,7 @@ theorem divergence_fluxZ_eq :
     rw [Gen.fluxW_eq_transported hx0 h.x₀_ne_zero h.inner_radialProj_x₀ h.inner_ι, h.transW_self]
     exact Gen.normW_pos_iff.2 hw
   have hd : DifferentiableAt ℝ (Gen.fluxZ c u) J.x₀ :=
-    (Gen.contDiffAt_fluxZ hc h.x₀_ne_zero (by rwa [radialProj_of_norm_eq_one hx0]) hwpos
+    (Gen.contDiffAt_fluxZ_of_base hc h.x₀_ne_zero (by rwa [radialProj_of_norm_eq_one hx0]) hwpos
       ).differentiableAt (by simp)
   rw [(Gen.isZeroHomogeneous_fluxZ c u).divergence_eq_transported_trace
     (Gen.isTangentialField_fluxZ c u) hx0 h.inner_ι hd]
@@ -282,14 +306,63 @@ theorem divergence_fluxZ_eq :
       fun x ↦ c.fluxZComp (Gen.transTData u J.x₀ J.ι x) (Gen.transBData u J.x₀ J.ι x)
         (Gen.transPData u J.x₀ J.ι x) (transG u x) l := fun l ↦ by
     filter_upwards [eventually_transport_defined hx0] with x hx
-    exact Gen.inner_transFrame_fluxZ hx0 hx.1 hx.2 h.inner_ι hc l
-  rw [Finset.sum_congr rfl fun l _ ↦ by rw [(hev l).fderiv_eq, h.fderiv_fluxZComp hc hu hw l],
+    exact Gen.inner_transFrame_fluxZ_of_base hx0 hx.1 hx.2 h.inner_ι hc l
+  rw [Finset.sum_congr rfl fun l _ ↦ by
+      rw [(hev l).fderiv_eq, h.fderiv_fluxZComp_of_base hc hu hw l],
     ← Finset.mul_sum]
   congr 1
   unfold Gen.Coeffs.termG Gen.Coeffs.termM Gen.Coeffs.termP
   rw [one_mul, Finset.mul_sum (a := Gen.normW J.T)]
   simp only [Finset.sum_add_distrib]
   rw [h.sum_G_mul_DB_div]
+
+end
+
+section
+
+variable {n : ℕ} {u : E n → ℝ} {J : ConeJets n} {c : Gen.Coeffs (n - 1)} {ε δ : ℝ}
+  (hc : Gen.CertificateHolds (n - 1) ε δ c)
+  (h : IsConeJet u J) (hu : ContDiffAt ℝ ∞ u J.x₀) (hw : Gen.sq2 J.T ≠ 0)
+include hc h hu hw
+
+/-- The derivative of the frame component `Z_l` along `τ_l` at `x₀`. -/
+theorem fderiv_fluxZComp (l : Fin (n - 1)) :
+    fderiv ℝ (fun x ↦ c.fluxZComp (Gen.transTData u J.x₀ J.ι x) (Gen.transBData u J.x₀ J.ι x)
+        (Gen.transPData u J.x₀ J.ι x) (transG u x) l) J.x₀ (frameVec J.ι l) =
+      Gen.normW J.T ^ (2 * aExp) *
+        (∑ i, ∑ j, ∑ k, c.G (Gen.normalizedA J.T, J.p, J.g) l i j k * (J.DB l i j k / Gen.normW
+            J.T) +
+          ∑ i, ∑ j, ∑ k, (Gen.Dl (fun y ↦ c.G y l i j k) (Gen.normalizedA J.T) (Gen.normalizedX J.T
+              J.B) J.p
+              J.g (Gen.normW J.T) 1 l +
+              (2 * aExp - 1) * Gen.qVec (Gen.normalizedX J.T J.B) (Gen.normalizedA J.T) l *
+              c.G (Gen.normalizedA J.T, J.p, J.g) l i j k) * Gen.normalizedX J.T J.B i j k +
+          Gen.normW J.T * (Gen.Dl (fun y ↦ c.M y l) (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B)
+              J.p J.g
+              (Gen.normW J.T) 1 l + (2 * aExp + 1) * Gen.qVec (Gen.normalizedX J.T J.B)
+                  (Gen.normalizedA J.T) l *
+              c.M (Gen.normalizedA J.T, J.p, J.g) l) +
+          (Gen.Dl (fun y ↦ c.P y l) (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g
+              (Gen.normW J.T) 1 l +
+            2 * aExp * Gen.qVec (Gen.normalizedX J.T J.B) (Gen.normalizedA J.T) l *
+              c.P (Gen.normalizedA J.T, J.p, J.g) l)) :=
+  fderiv_fluxZComp_of_base hc.toBase h hu hw l
+
+/-- **The divergence identity.** At `x₀`, with every `D_l` at `z = 1`,
+`w^{-2a} div Z = 5U:A + C(δA + δA) + [D_lG + (2a-1)q_lG]X + w[D_lM + (2a+1)q_lM]
+  + D_lP + 2a q_lP`. -/
+theorem divergence_fluxZ_eq :
+    divergence (Gen.fluxZ c u) J.x₀ = Gen.normW J.T ^ (2 * aExp) *
+      (((n - 1 : ℕ) : ℝ) * ∑ j, ∑ k, c.U (Gen.normalizedA J.T, J.p, J.g) j k *
+          Gen.normalizedA J.T j k +
+        ∑ l, ∑ i, ∑ j, ∑ k, c.C (Gen.normalizedA J.T, J.p, J.g) l i j k *
+          (Gen.kron l j * Gen.normalizedA J.T i k + Gen.kron l k * Gen.normalizedA J.T i j) +
+        c.termG (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1 +
+        c.termM (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1 +
+        c.termP (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1) :=
+  divergence_fluxZ_eq_of_base hc.toBase h hu hw
+
+end
 
 end ConeJets.IsConeJet
 
@@ -354,13 +427,15 @@ theorem normSq_gradient_eq_sum_frame {n : ℕ} {φ : E n → ℝ} (hφ : IsZeroH
 
 namespace ConeJets.IsConeJet
 
+section
+
 variable {n : ℕ} {u : E n → ℝ} {J : ConeJets n} {c : Gen.Coeffs (n - 1)} {ε δ : ℝ}
-  (hc : Gen.CertificateHolds (n - 1) ε δ c)
+  (hc : Gen.CertificateBaseHolds (n - 1) ε δ c)
   (h : IsConeJet u J) (hu : ContDiffAt ℝ ∞ u J.x₀) (hw : Gen.sq2 J.T ≠ 0)
   (hf : 0 < c.f (Gen.normalizedA J.T, J.p, J.g))
 include hc h hu hw hf
 
-theorem fderiv_fluxHComp (l : Fin (n - 1)) :
+theorem fderiv_fluxHComp_of_base (l : Fin (n - 1)) :
     fderiv ℝ (fun x ↦ c.fluxHComp (Gen.transTData u J.x₀ J.ι x) (Gen.transPData u J.x₀ J.ι x)
         (transG u x)) J.x₀ (frameVec J.ι l) =
       Gen.normW J.T ^ aExp * c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g
@@ -399,9 +474,9 @@ theorem fderiv_fluxHComp (l : Fin (n - 1)) :
         hsq
 
 omit hu hw hf in
-theorem fluxH_self :
+theorem fluxH_self_of_base :
     Gen.fluxH c u J.x₀ = Gen.normW J.T ^ aExp * √(c.f (Gen.normalizedA J.T, J.p, J.g)) := by
-  rw [Gen.fluxH_eq_transported h.norm_x₀ h.x₀_ne_zero h.inner_radialProj_x₀ h.inner_ι hc,
+  rw [Gen.fluxH_eq_transported_of_base h.norm_x₀ h.x₀_ne_zero h.inner_radialProj_x₀ h.inner_ι hc,
     h.transTData_self, h.transPData_self, h.transG_self]
   rfl
 
@@ -411,18 +486,18 @@ theorem fluxW_self : Gen.fluxW u J.x₀ = Gen.normW J.T := by
     h.transTData_self]
 
 omit hu hw hf in
-theorem fluxF_self : Gen.fluxF c u J.x₀ = c.f (Gen.normalizedA J.T, J.p, J.g) := by
-  rw [Gen.fluxF_eq_transported h.norm_x₀ h.x₀_ne_zero h.inner_radialProj_x₀ h.inner_ι hc,
+theorem fluxF_self_of_base : Gen.fluxF c u J.x₀ = c.f (Gen.normalizedA J.T, J.p, J.g) := by
+  rw [Gen.fluxF_eq_transported_of_base h.norm_x₀ h.x₀_ne_zero h.inner_radialProj_x₀ h.inner_ι hc,
     h.transTData_self, h.transPData_self, h.transG_self]
 
-theorem differentiableAt_fluxH : DifferentiableAt ℝ (Gen.fluxH c u) J.x₀ := by
+theorem differentiableAt_fluxH_of_base : DifferentiableAt ℝ (Gen.fluxH c u) J.x₀ := by
   have hx0 := h.norm_x₀
-  refine (Gen.contDiffAt_fluxH hc h.x₀_ne_zero (by rwa [radialProj_of_norm_eq_one hx0])
+  refine (Gen.contDiffAt_fluxH_of_base hc h.x₀_ne_zero (by rwa [radialProj_of_norm_eq_one hx0])
     (by rw [h.fluxW_self]; exact Gen.normW_pos_iff.2 hw)
-    (by rw [h.fluxF_self hc]; exact hf.ne')).differentiableAt (by simp)
+    (by rw [h.fluxF_self_of_base hc]; exact hf.ne')).differentiableAt (by simp)
 
 /-- **`∇_l h = w^a 𝓕_l / (2√f)`.** -/
-theorem fderiv_fluxH_frame (l : Fin (n - 1)) :
+theorem fderiv_fluxH_frame_of_base (l : Fin (n - 1)) :
     fderiv ℝ (Gen.fluxH c u) J.x₀ (frameVec J.ι l) =
       Gen.normW J.T ^ aExp * c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g
           (Gen.normW J.T) l /
@@ -430,17 +505,17 @@ theorem fderiv_fluxH_frame (l : Fin (n - 1)) :
   have hev : Gen.fluxH c u =ᶠ[𝓝 J.x₀] fun x ↦ c.fluxHComp (Gen.transTData u J.x₀ J.ι x)
       (Gen.transPData u J.x₀ J.ι x) (transG u x) := by
     filter_upwards [eventually_transport_defined h.norm_x₀] with x hx
-    exact Gen.fluxH_eq_transported h.norm_x₀ hx.1 hx.2 h.inner_ι hc
-  rw [hev.fderiv_eq, h.fderiv_fluxHComp hc hu hw hf l]
+    exact Gen.fluxH_eq_transported_of_base h.norm_x₀ hx.1 hx.2 h.inner_ι hc
+  rw [hev.fderiv_eq, h.fderiv_fluxHComp_of_base hc hu hw hf l]
 
 /-- **`|∇h|² = w^{2a} |𝓕|² / (4f)`.** -/
-theorem normSq_gradient_fluxH :
+theorem normSq_gradient_fluxH_of_base :
     ‖∇ (Gen.fluxH c u) J.x₀‖ ^ 2 = Gen.normW J.T ^ (2 * aExp) *
       Gen.sq1 (c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T)) /
         (4 * c.f (Gen.normalizedA J.T, J.p, J.g)) := by
   rw [normSq_gradient_eq_sum_frame (Gen.isZeroHomogeneous_fluxH c u) h.norm_x₀ h.inner_ι
-    (h.differentiableAt_fluxH hc hu hw hf)]
-  simp only [h.fderiv_fluxH_frame hc hu hw hf]
+    (h.differentiableAt_fluxH_of_base hc hu hw hf)]
+  simp only [h.fderiv_fluxH_frame_of_base hc hu hw hf]
   have hw0 : 0 ≤ Gen.normW J.T := Real.sqrt_nonneg _
   have hpow : (Gen.normW J.T ^ aExp) ^ 2 = Gen.normW J.T ^ (2 * aExp) := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hw0]
@@ -455,17 +530,18 @@ theorem normSq_gradient_fluxH :
 
 omit hu hw in
 /-- **`h² = w^{2a} f`.** -/
-theorem fluxH_self_sq :
+theorem fluxH_self_sq_of_base :
     Gen.fluxH c u J.x₀ ^ 2 = Gen.normW J.T ^ (2 * aExp) * c.f (Gen.normalizedA J.T, J.p, J.g) := by
-  rw [h.fluxH_self hc, mul_pow, Real.sq_sqrt hf.le, ← Real.rpow_natCast,
+  rw [h.fluxH_self_of_base hc, mul_pow, Real.sq_sqrt hf.le, ← Real.rpow_natCast,
     ← Real.rpow_mul (show 0 ≤ Gen.normW J.T from Real.sqrt_nonneg _)]
   ring_nf
 
-/-- **Square completion**: for every `ℓ`,
-`𝓘|_{z=1} = w^{-2a}(div Z - β²h² - |∇h|²) + f|ℓ - ℓ*|²`, with `β² = ((n - 2)/2)²`. -/
-theorem interior_square_completion (ℓ : Gen.Ten1 (n - 1)) :
-    c.interiorExpr (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1 ℓ =
-      (divergence (Gen.fluxZ c u) J.x₀ - Gen.hardyConst (n - 1) * Gen.fluxH c u J.x₀ ^ 2 - ‖∇
+/-- **Square completion at level `κ`**: for every `ℓ`,
+`𝓘_κ|_{z=1} = w^{-2a}(div Z - κh² - |∇h|²) + f|ℓ - ℓ*|²`. -/
+theorem interior_square_completion_at (κ : ℝ) (ℓ : Gen.Ten1 (n - 1)) :
+    c.interiorExprAt κ (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1
+        ℓ =
+      (divergence (Gen.fluxZ c u) J.x₀ - κ * Gen.fluxH c u J.x₀ ^ 2 - ‖∇
           (Gen.fluxH c u) J.x₀‖ ^ 2) /
           Gen.normW J.T ^ (2 * aExp) +
         c.f (Gen.normalizedA J.T, J.p, J.g) *
@@ -473,8 +549,8 @@ theorem interior_square_completion (ℓ : Gen.Ten1 (n - 1)) :
               J.T)) := by
   have hW : Gen.normW J.T ^ (2 * aExp) ≠ 0 :=
     (Real.rpow_pos_of_pos (Gen.normW_pos_iff.2 hw) _).ne'
-  rw [h.divergence_fluxZ_eq hc hu hw, h.fluxH_self_sq hc hf,
-    h.normSq_gradient_fluxH hc hu hw hf]
+  rw [h.divergence_fluxZ_eq_of_base hc hu hw, h.fluxH_self_sq_of_base hc hf,
+    h.normSq_gradient_fluxH_of_base hc hu hw hf]
   set f0 := c.f (Gen.normalizedA J.T, J.p, J.g)
   set F := c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T)
   have hF : ∑ l, (Gen.Dl c.f (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW
@@ -490,10 +566,101 @@ theorem interior_square_completion (ℓ : Gen.Ten1 (n - 1)) :
     change f0 * (ℓ l - F l / (2 * f0)) ^ 2 = _
     field_simp
     ring
-  unfold Gen.Coeffs.interiorExpr Gen.Coeffs.termZ Gen.Coeffs.termF
+  unfold Gen.Coeffs.interiorExprAt Gen.Coeffs.termZAt Gen.Coeffs.termF
   rw [hF, hquad]
   field_simp
   ring
+
+end
+
+section
+
+variable {n : ℕ} {u : E n → ℝ} {J : ConeJets n} {c : Gen.Coeffs (n - 1)} {κ ε δ : ℝ}
+  (hc : Gen.LevelCertificateHolds (n - 1) κ ε δ c)
+  (h : IsConeJet u J) (hu : ContDiffAt ℝ ∞ u J.x₀) (hw : Gen.sq2 J.T ≠ 0)
+  (hf : 0 < c.f (Gen.normalizedA J.T, J.p, J.g))
+include hc h hu hw hf
+
+/-- **The interior comparison at level `κ`, sharp form**:
+`div Z - κh² - |∇h|² ≥ ε w^{2a}(1 + |ℓ*|²)` at `x₀`, for admissible data. -/
+theorem interior_comparison_sharp_at (hs : J.g ^ 2 + Gen.sq1 J.p ≤ 1) :
+    ε * Gen.normW J.T ^ (2 * aExp) *
+        (1 + Gen.sq1 (c.ellStar (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW
+            J.T))) ≤
+      divergence (Gen.fluxZ c u) J.x₀ - κ * Gen.fluxH c u J.x₀ ^ 2 - ‖∇
+          (Gen.fluxH c u) J.x₀‖ ^ 2 := by
+  set ℓs := c.ellStar (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T)
+  have hI := hc.interior (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1
+      ℓs
+    h.isSTF2_normalizedA (Gen.sq2_normalizedA hw) h.isSTF3_normalizedX hs
+  rw [h.interior_square_completion_at hc.toBase hu hw hf κ ℓs, sub_self] at hI
+  have hW : 0 < Gen.normW J.T ^ (2 * aExp) := Real.rpow_pos_of_pos (Gen.normW_pos_iff.2 hw) _
+  have h0 : Gen.sq1 (0 : Gen.Ten1 (n - 1)) = 0 := by simp [Gen.sq1]
+  rw [h0, mul_zero, add_zero, le_div_iff₀ hW] at hI
+  nlinarith [hI]
+
+end
+
+section
+
+variable {n : ℕ} {u : E n → ℝ} {J : ConeJets n} {c : Gen.Coeffs (n - 1)} {ε δ : ℝ}
+  (hc : Gen.CertificateHolds (n - 1) ε δ c)
+  (h : IsConeJet u J) (hu : ContDiffAt ℝ ∞ u J.x₀) (hw : Gen.sq2 J.T ≠ 0)
+  (hf : 0 < c.f (Gen.normalizedA J.T, J.p, J.g))
+include hc h hu hw hf
+
+theorem fderiv_fluxHComp (l : Fin (n - 1)) :
+    fderiv ℝ (fun x ↦ c.fluxHComp (Gen.transTData u J.x₀ J.ι x) (Gen.transPData u J.x₀ J.ι x)
+        (transG u x)) J.x₀ (frameVec J.ι l) =
+      Gen.normW J.T ^ aExp * c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g
+          (Gen.normW J.T) l /
+        (2 * √(c.f (Gen.normalizedA J.T, J.p, J.g))) :=
+  fderiv_fluxHComp_of_base hc.toBase h hu hw hf l
+
+omit hu hw hf in
+theorem fluxH_self :
+    Gen.fluxH c u J.x₀ = Gen.normW J.T ^ aExp * √(c.f (Gen.normalizedA J.T, J.p, J.g)) :=
+  fluxH_self_of_base hc.toBase h
+
+omit hu hw hf in
+theorem fluxF_self : Gen.fluxF c u J.x₀ = c.f (Gen.normalizedA J.T, J.p, J.g) :=
+  fluxF_self_of_base hc.toBase h
+
+theorem differentiableAt_fluxH : DifferentiableAt ℝ (Gen.fluxH c u) J.x₀ :=
+  differentiableAt_fluxH_of_base hc.toBase h hu hw hf
+
+/-- **`∇_l h = w^a 𝓕_l / (2√f)`.** -/
+theorem fderiv_fluxH_frame (l : Fin (n - 1)) :
+    fderiv ℝ (Gen.fluxH c u) J.x₀ (frameVec J.ι l) =
+      Gen.normW J.T ^ aExp * c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g
+          (Gen.normW J.T) l /
+        (2 * √(c.f (Gen.normalizedA J.T, J.p, J.g))) :=
+  fderiv_fluxH_frame_of_base hc.toBase h hu hw hf l
+
+/-- **`|∇h|² = w^{2a} |𝓕|² / (4f)`.** -/
+theorem normSq_gradient_fluxH :
+    ‖∇ (Gen.fluxH c u) J.x₀‖ ^ 2 = Gen.normW J.T ^ (2 * aExp) *
+      Gen.sq1 (c.calF (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T)) /
+        (4 * c.f (Gen.normalizedA J.T, J.p, J.g)) :=
+  normSq_gradient_fluxH_of_base hc.toBase h hu hw hf
+
+omit hu hw in
+/-- **`h² = w^{2a} f`.** -/
+theorem fluxH_self_sq :
+    Gen.fluxH c u J.x₀ ^ 2 = Gen.normW J.T ^ (2 * aExp) * c.f (Gen.normalizedA J.T, J.p, J.g) :=
+  fluxH_self_sq_of_base hc.toBase h hf
+
+/-- **Square completion**: for every `ℓ`,
+`𝓘|_{z=1} = w^{-2a}(div Z - β²h² - |∇h|²) + f|ℓ - ℓ*|²`, with `β² = ((n - 2)/2)²`. -/
+theorem interior_square_completion (ℓ : Gen.Ten1 (n - 1)) :
+    c.interiorExpr (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1 ℓ =
+      (divergence (Gen.fluxZ c u) J.x₀ - Gen.hardyConst (n - 1) * Gen.fluxH c u J.x₀ ^ 2 - ‖∇
+          (Gen.fluxH c u) J.x₀‖ ^ 2) /
+          Gen.normW J.T ^ (2 * aExp) +
+        c.f (Gen.normalizedA J.T, J.p, J.g) *
+          Gen.sq1 (ℓ - c.ellStar (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW
+              J.T)) :=
+  interior_square_completion_at hc.toBase h hu hw hf (Gen.hardyConst (n - 1)) ℓ
 
 /-- **The interior comparison, sharp form**:
 `div Z - β²h² - |∇h|² ≥ ε w^{2a}(1 + |ℓ*|²)` at `x₀`, for admissible data. -/
@@ -502,16 +669,10 @@ theorem interior_comparison_sharp (hs : J.g ^ 2 + Gen.sq1 J.p ≤ 1) :
         (1 + Gen.sq1 (c.ellStar (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW
             J.T))) ≤
       divergence (Gen.fluxZ c u) J.x₀ - Gen.hardyConst (n - 1) * Gen.fluxH c u J.x₀ ^ 2 - ‖∇
-          (Gen.fluxH c u) J.x₀‖ ^ 2 := by
-  set ℓs := c.ellStar (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T)
-  have hI := hc.interior (Gen.normalizedA J.T) (Gen.normalizedX J.T J.B) J.p J.g (Gen.normW J.T) 1
-      ℓs
-    h.isSTF2_normalizedA (Gen.sq2_normalizedA hw) h.isSTF3_normalizedX hs
-  rw [h.interior_square_completion hc hu hw hf ℓs, sub_self] at hI
-  have hW : 0 < Gen.normW J.T ^ (2 * aExp) := Real.rpow_pos_of_pos (Gen.normW_pos_iff.2 hw) _
-  have h0 : Gen.sq1 (0 : Gen.Ten1 (n - 1)) = 0 := by simp [Gen.sq1]
-  rw [h0, mul_zero, add_zero, le_div_iff₀ hW] at hI
-  nlinarith [hI]
+          (Gen.fluxH c u) J.x₀‖ ^ 2 :=
+  interior_comparison_sharp_at hc.toLevel h hu hw hf hs
+
+end
 
 end ConeJets.IsConeJet
 
@@ -519,17 +680,16 @@ namespace Gen
 
 variable {n : ℕ}
 
-/-- **The interior comparison, with the minimizer.** Let `u` be one-homogeneous, smooth and
-harmonic near a unit vector `x₀ ∈ ℝⁿ`, with `w(x₀) > 0` and `|∇u(x₀)|² ≤ 1`, and let `c` satisfy
-the certificate in `ℝ^{n-1}` with constants `ε > 0`, `δ`. Then there is `ℓ` with
-`div Z - β²h² - |∇h|² ≥ ε w^{2a}(1 + |ℓ|²)` at `x₀`, where `β² = ((n - 2)/2)²`. -/
-theorem div_fluxZ_sub_ge {c : Coeffs (n - 1)} {ε δ : ℝ} (hc : CertificateHolds (n - 1) ε δ c)
-    (hε : 0 < ε) {u : E n → ℝ}
+/-- **The interior comparison at level `κ`, with the minimizer.** Let `u` be one-homogeneous,
+smooth and harmonic near a unit vector `x₀ ∈ ℝⁿ`, with `w(x₀) > 0` and `|∇u(x₀)|² ≤ 1`, and let
+`c` satisfy the certificate in `ℝ^{n-1}` at level `κ` with constants `ε > 0`, `δ`. Then there is
+`ℓ` with `div Z - κh² - |∇h|² ≥ ε w^{2a}(1 + |ℓ|²)` at `x₀`. -/
+theorem div_fluxZ_sub_ge_at {c : Coeffs (n - 1)} {κ ε δ : ℝ}
+    (hc : LevelCertificateHolds (n - 1) κ ε δ c) (hε : 0 < ε) {u : E n → ℝ}
     (hhom : IsOneHomogeneous u) {x₀ : E n} (hx₀ : ‖x₀‖ = 1) (hu : ContDiffAt ℝ ∞ u x₀)
     (hΔ : ∀ᶠ y in 𝓝 x₀, Δ u y = 0) (hw : 0 < fluxW u x₀) (hs : ‖∇ u x₀‖ ^ 2 ≤ 1) :
     ∃ ℓ : Ten1 (n - 1), ε * fluxW u x₀ ^ (2 * aExp) * (1 + sq1 ℓ) ≤
-      divergence (fluxZ c u) x₀ - hardyConst (n - 1) * fluxH c u x₀ ^ 2 - ‖∇ (fluxH c u) x₀‖ ^ 2 :=
-          by
+      divergence (fluxZ c u) x₀ - κ * fluxH c u x₀ ^ 2 - ‖∇ (fluxH c u) x₀‖ ^ 2 := by
   have hu4 : ∀ᶠ y in 𝓝 x₀, ContDiffAt ℝ 4 u y :=
     (hu.of_le (by simp)).eventually (by simp)
   have hJ := ConeJets.isConeJet_ofHarmonicHomogeneous hx₀ hhom hu4 hΔ
@@ -543,10 +703,38 @@ theorem div_fluxZ_sub_ge {c : Coeffs (n - 1)} {ε δ : ℝ} (hc : CertificateHol
   have hf : 0 < c.f (normalizedA J.T, J.p, J.g) :=
     lt_of_lt_of_le hε (hc.f_ge _ _ _ hJ.isSTF2_normalizedA (sq2_normalizedA hw') hs')
   refine ⟨c.ellStar (normalizedA J.T) (normalizedX J.T J.B) J.p J.g (normW J.T), ?_⟩
-  have := hJ.interior_comparison_sharp hc hu' hw' hf hs'
+  have := hJ.interior_comparison_sharp_at hc hu' hw' hf hs'
   change ε * fluxW u J.x₀ ^ (2 * aExp) * _ ≤ divergence (fluxZ c u) J.x₀ -
-    hardyConst (n - 1) * fluxH c u J.x₀ ^ 2 - ‖∇ (fluxH c u) J.x₀‖ ^ 2
+    κ * fluxH c u J.x₀ ^ 2 - ‖∇ (fluxH c u) J.x₀‖ ^ 2
   rwa [hJ.fluxW_self]
+
+/-- **The interior comparison at level `κ`**. Let `u` be one-homogeneous, smooth and harmonic
+near a unit vector `x₀ ∈ ℝⁿ`, with `w(x₀) > 0` and `|∇u(x₀)|² ≤ 1`, and let `c` satisfy the
+certificate in `ℝ^{n-1}` at level `κ` with constants `ε > 0`, `δ`. Then
+`div Z ≥ κh² + |∇h|² + ε w^{2a}` at `x₀`. -/
+theorem div_fluxZ_ge_at {c : Coeffs (n - 1)} {κ ε δ : ℝ}
+    (hc : LevelCertificateHolds (n - 1) κ ε δ c) (hε : 0 < ε) {u : E n → ℝ}
+    (hhom : IsOneHomogeneous u) {x₀ : E n} (hx₀ : ‖x₀‖ = 1) (hu : ContDiffAt ℝ ∞ u x₀)
+    (hΔ : ∀ᶠ y in 𝓝 x₀, Δ u y = 0) (hw : 0 < fluxW u x₀) (hs : ‖∇ u x₀‖ ^ 2 ≤ 1) :
+    κ * fluxH c u x₀ ^ 2 + ‖∇ (fluxH c u) x₀‖ ^ 2 + ε * fluxW u x₀ ^ (2 * aExp) ≤
+      divergence (fluxZ c u) x₀ := by
+  obtain ⟨ℓ, hℓ⟩ := div_fluxZ_sub_ge_at hc hε hhom hx₀ hu hΔ hw hs
+  have hW : 0 ≤ ε * fluxW u x₀ ^ (2 * aExp) :=
+    mul_nonneg hε.le (Real.rpow_nonneg (fluxW_nonneg u x₀) _)
+  have hℓ0 : 0 ≤ sq1 ℓ := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
+  nlinarith
+
+/-- **The interior comparison, with the minimizer.** Let `u` be one-homogeneous, smooth and
+harmonic near a unit vector `x₀ ∈ ℝⁿ`, with `w(x₀) > 0` and `|∇u(x₀)|² ≤ 1`, and let `c` satisfy
+the certificate in `ℝ^{n-1}` with constants `ε > 0`, `δ`. Then there is `ℓ` with
+`div Z - β²h² - |∇h|² ≥ ε w^{2a}(1 + |ℓ|²)` at `x₀`, where `β² = ((n - 2)/2)²`. -/
+theorem div_fluxZ_sub_ge {c : Coeffs (n - 1)} {ε δ : ℝ} (hc : CertificateHolds (n - 1) ε δ c)
+    (hε : 0 < ε) {u : E n → ℝ}
+    (hhom : IsOneHomogeneous u) {x₀ : E n} (hx₀ : ‖x₀‖ = 1) (hu : ContDiffAt ℝ ∞ u x₀)
+    (hΔ : ∀ᶠ y in 𝓝 x₀, Δ u y = 0) (hw : 0 < fluxW u x₀) (hs : ‖∇ u x₀‖ ^ 2 ≤ 1) :
+    ∃ ℓ : Ten1 (n - 1), ε * fluxW u x₀ ^ (2 * aExp) * (1 + sq1 ℓ) ≤
+      divergence (fluxZ c u) x₀ - hardyConst (n - 1) * fluxH c u x₀ ^ 2 - ‖∇ (fluxH c u) x₀‖ ^ 2 :=
+  div_fluxZ_sub_ge_at hc.toLevel hε hhom hx₀ hu hΔ hw hs
 
 /-- **The interior comparison**. Let `u` be one-homogeneous, smooth and harmonic near a unit
 vector `x₀ ∈ ℝⁿ`, with `w(x₀) > 0` and `|∇u(x₀)|² ≤ 1`, and let `c` satisfy the certificate in
@@ -557,12 +745,8 @@ theorem div_fluxZ_ge {c : Coeffs (n - 1)} {ε δ : ℝ} (hc : CertificateHolds (
     (hhom : IsOneHomogeneous u) {x₀ : E n} (hx₀ : ‖x₀‖ = 1) (hu : ContDiffAt ℝ ∞ u x₀)
     (hΔ : ∀ᶠ y in 𝓝 x₀, Δ u y = 0) (hw : 0 < fluxW u x₀) (hs : ‖∇ u x₀‖ ^ 2 ≤ 1) :
     hardyConst (n - 1) * fluxH c u x₀ ^ 2 + ‖∇ (fluxH c u) x₀‖ ^ 2 + ε * fluxW u x₀ ^ (2 * aExp) ≤
-      divergence (fluxZ c u) x₀ := by
-  obtain ⟨ℓ, hℓ⟩ := div_fluxZ_sub_ge hc hε hhom hx₀ hu hΔ hw hs
-  have hW : 0 ≤ ε * fluxW u x₀ ^ (2 * aExp) :=
-    mul_nonneg hε.le (Real.rpow_nonneg (fluxW_nonneg u x₀) _)
-  have hℓ0 : 0 ≤ sq1 ℓ := Finset.sum_nonneg fun i _ ↦ sq_nonneg _
-  nlinarith
+      divergence (fluxZ c u) x₀ :=
+  div_fluxZ_ge_at hc.toLevel hε hhom hx₀ hu hΔ hw hs
 
 end Gen
 
